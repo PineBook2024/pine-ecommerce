@@ -1,0 +1,178 @@
+﻿.pine-catalog-sidebar.pine-auto-sidebar {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0 12px 0 0;
+}
+.pine-auto-filter-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 0 18px;
+}
+.pine-auto-filter-heading h2 {
+  font:
+    600 17px Arial,
+    sans-serif;
+  color: #102d35;
+  margin: 0;
+}
+.pine-auto-filter-heading a {
+  font:
+    12px Arial,
+    sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #647982;
+}
+.pine-auto-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #dedfd8;
+  background: white;
+  border-radius: 6px;
+  padding: 10px 11px;
+  margin-bottom: 22px;
+  color: #647982;
+}
+.pine-auto-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: #102d35;
+  font:
+    12px Arial,
+    sans-serif;
+  outline-offset: 3px;
+}
+.pine-auto-filter-section {
+  border-top: 1px solid #d6d9d3;
+}
+.pine-auto-filter-section:last-child {
+  border-bottom: 1px solid #d6d9d3;
+}
+.pine-auto-filter-section summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 48px;
+  padding: 13px 0;
+  cursor: pointer;
+  color: #102d35;
+  font:
+    500 14px/1.4 Arial,
+    sans-serif;
+}
+.pine-auto-filter-section summary::-webkit-details-marker {
+  display: none;
+}
+.pine-auto-filter-section summary svg {
+  transition: transform 0.2s;
+  color: #426157;
+}
+.pine-auto-filter-section[open] summary svg {
+  transform: rotate(180deg);
+}
+.pine-auto-filter-section > div {
+  padding: 0 0 18px;
+}
+.pine-auto-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #647982;
+  font:
+    12px Arial,
+    sans-serif;
+}
+.pine-auto-filter-field > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip: rect(0, 0, 0, 0);
+  overflow: hidden;
+}
+.pine-auto-filter-field select {
+  width: 100%;
+  min-height: 40px;
+  background: white;
+  color: #102d35;
+  border: 1px solid #d9dfd5;
+  border-radius: 6px;
+  padding: 9px 11px;
+  font:
+    13px Arial,
+    sans-serif;
+  cursor: pointer;
+}
+.pine-auto-filter-section summary:focus-visible,
+.pine-auto-filter-field select:focus-visible {
+  outline: 2px solid #137c6d;
+  outline-offset: 3px;
+}
+.pine-filter-updating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #137c6d;
+  font:
+    12px Arial,
+    sans-serif;
+  padding-top: 12px;
+}
+.pine-filter-updating span {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #ddf2ec;
+  border-top-color: #137c6d;
+  border-radius: 50%;
+  animation: pine-filter-spin 0.7s linear infinite;
+}
+@keyframes pine-filter-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 600px) {
+  .pine-catalog-sidebar.pine-auto-sidebar {
+    padding: 0;
+  }
+}
+html[data-theme="dark"] .pine-catalog-sidebar.pine-auto-sidebar {
+  background: transparent;
+}
+html[data-theme="dark"] .pine-auto-filter-section {
+  border-color: #5a5a5a;
+}
+html[data-theme="dark"] .pine-auto-filter-heading h2,
+html[data-theme="dark"] .pine-auto-filter-section summary {
+  color: #ececec;
+}
+html[data-theme="dark"] .pine-auto-search,
+html[data-theme="dark"] .pine-auto-filter-field select {
+  background: #252525;
+  color: #ececec;
+  border-color: #5a5a5a;
+}
+html[data-theme="dark"] .pine-auto-search input {
+  color: #ececec;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pine-auto-filter-section summary svg {
+    transition: none;
+  }
+  .pine-filter-updating span {
+    animation: none;
+  }
+}
+.pine-filter-options { display: flex; flex-direction: column; gap: 12px; border: 0; padding: 0 4px 8px; margin: 0; min-width: 0; }
+.pine-filter-options label { display: flex; align-items: center; gap: 9px; cursor: pointer; color: #173a3d; font: 13px/1.4 Arial,sans-serif; }
+.pine-filter-options input[type=checkbox] { appearance: auto; accent-color: #137c6d; width: 18px; height: 18px; min-height: 18px; flex: 0 0 18px; padding: 0; margin: 0; border-radius: 2px; cursor: pointer; }
+.pine-filter-options input:focus-visible { outline: 2px solid #137c6d; outline-offset: 3px; }
+html[data-theme=dark] .pine-filter-options label { color: #ececec; }

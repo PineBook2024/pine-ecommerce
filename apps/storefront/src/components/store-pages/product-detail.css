@@ -1,0 +1,1547 @@
+﻿.pine-detail-page {
+  padding-top: 14px;
+  padding-bottom: 0;
+  background: #fff;
+}
+
+.pine-detail-container {
+  width: calc(100% - 64px);
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.pine-detail-page .pine-breadcrumb {
+  font-size: 11px;
+  margin-bottom: 16px;
+}
+
+.pine-detail-top {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 40px;
+  align-items: start;
+  position: relative;
+  z-index: 2;
+}
+
+.pine-gallery {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 13px;
+  align-items: start;
+}
+
+.pine-gallery-thumbnails {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.pine-gallery-thumbnails button {
+  width: 100%;
+  padding: 2px;
+  border: 1px solid #e0e3da;
+  border-radius: 7px;
+  background: #f5f4ee;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.pine-gallery-thumbnails button[aria-pressed="true"] {
+  border: 2px solid #137c6d;
+  padding: 1px;
+}
+
+.pine-gallery-thumb-view {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.pine-gallery-stage {
+  position: relative;
+  aspect-ratio: 473/385;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #e1d2b7;
+}
+
+.pine-gallery-scene {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-image: url("/home/product-detail-reference.png");
+  background-size: 245.877378% 351.168831%;
+  background-position: 26.811594% 16.028956%;
+  transition: transform 0.35s ease;
+}
+
+.pine-gallery-view-1 {
+  transform: scale(1.1) rotate(-6deg);
+}
+
+.pine-gallery-view-2 {
+  transform: scale(1.6);
+}
+
+.pine-gallery-view-3 {
+  transform: scale(0.9);
+  border-radius: 9px;
+}
+
+.pine-gallery-book {
+  position: absolute;
+  width: 49%;
+  height: 81.5%;
+  left: 25.5%;
+  top: 9.2%;
+}
+
+.pine-gallery-book>.pine-reference-cover,
+.pine-gallery-book>img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  box-shadow: 5px 5px 15px #27180766;
+}
+
+.pine-gallery-fallback {
+  width: 100%;
+  height: 100%;
+  background: #003f38;
+  color: #e8c58a;
+  border: 3px double #e8c58a;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 16px;
+  text-align: center;
+}
+
+.pine-gallery-fallback strong {
+  font:
+    700 clamp(16px, 2vw, 32px)/1.2 Georgia,
+    serif;
+}
+
+.pine-gallery-fallback span {
+  font-size: 12px;
+}
+
+.pine-gallery-stage>button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e5e7df;
+  background: #fffdf5;
+  color: #003f38;
+  border-radius: 50%;
+  font:
+    26px/1 Georgia,
+    serif;
+  cursor: pointer;
+}
+
+.pine-gallery-prev {
+  left: 12px;
+}
+
+.pine-gallery-next {
+  right: 12px;
+}
+
+.pine-gallery-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 18px 0;
+}
+
+.pine-gallery-dots span {
+  width: 6px;
+  height: 6px;
+  background: #dce0de;
+  border-radius: 50%;
+}
+
+.pine-gallery-dots .is-active {
+  background: #005c53;
+}
+
+.pine-gallery-thumb-view .pine-gallery-scene {
+  transform: none;
+}
+
+.pine-gallery-thumb-view.thumb-1 .pine-gallery-scene {
+  transform: scale(1.2) rotate(-13deg);
+}
+
+.pine-gallery-thumb-view.thumb-2 .pine-gallery-scene {
+  transform: scale(1.8);
+}
+
+.pine-gallery-thumb-view.thumb-3 .pine-gallery-scene {
+  transform: scale(0.87);
+}
+
+.pine-detail-page .pine-product-main {
+  padding: 0;
+  min-width: 0;
+}
+
+.pine-detail-page .pine-product-main h1 {
+  font:
+    700 clamp(32px, 3.4vw, 45px)/1.02 Georgia,
+    serif;
+  margin: 6px 0 10px;
+  color: #003f38;
+  letter-spacing: -1.3px;
+}
+
+.pine-detail-page .pine-page-eyebrow {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #005c53;
+}
+
+.pine-detail-page .pine-product-author {
+  font-size: 12px;
+  margin: 0 0 10px;
+}
+
+.pine-detail-page .pine-product-author a {
+  color: #003f38;
+  font-weight: 700;
+}
+
+.pine-detail-page .pine-product-intro {
+  font:
+    13px/1.5 Arial,
+    sans-serif;
+  color: #647982;
+  margin: 10px 0;
+}
+
+.pine-detail-rating {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  font-size: 11px;
+  color: #647982;
+}
+
+.pine-detail-rating>span {
+  display: flex;
+  color: #f3ad46;
+}
+
+.pine-detail-first-review {
+  font:
+    11px Arial,
+    sans-serif;
+  color: #647982;
+}
+
+.pine-detail-benefits {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 0 15px;
+}
+
+.pine-detail-benefits>span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.pine-detail-benefits svg {
+  color: #005c53;
+  background: #f0f3ea;
+  box-sizing: content-box;
+  padding: 7px;
+  border: 1px solid #e7e9df;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pine-detail-benefits small {
+  font:
+    10px/1.4 Arial,
+    sans-serif;
+  color: #647982;
+}
+
+.pine-purchase-panel {
+  padding: 15px;
+  background: #fff;
+  border: 1px solid #e6e9df;
+  border-radius: 12px;
+  box-shadow: 0 6px 25px #003f3806;
+}
+
+.pine-product-offer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px;
+  background: #fff1d7;
+  color: #a96200;
+  font-size: 12px;
+  border-radius: 7px;
+  margin-bottom: 12px;
+}
+
+.pine-format-picker {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.pine-format-picker legend {
+  font:
+    600 12px Arial,
+    sans-serif;
+  padding: 0;
+  margin: 0 0 8px;
+  color: #102d35;
+}
+
+.pine-format-picker>div {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.pine-format-picker label {
+  position: relative;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #d9ddd5;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.pine-format-picker label.is-selected {
+  border: 2px solid #005c53;
+  padding: 11px;
+  background: #fff;
+}
+
+.pine-format-picker label:has(:focus-visible) {
+  outline: 2px solid #137c6d;
+  outline-offset: 3px;
+}
+
+.pine-format-picker input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.pine-format-picker strong,
+.pine-format-picker span {
+  font:
+    12px/1.25 Arial,
+    sans-serif;
+}
+
+.pine-format-picker strong {
+  font-weight: 600;
+}
+
+.pine-format-link {
+  display: inline-block;
+  font-size: 11px;
+  color: #003f38;
+  margin-top: 7px;
+  text-decoration: underline;
+}
+
+.pine-delivery-option {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 15px 0;
+  color: #005c53;
+}
+
+.pine-delivery-option strong {
+  font-size: 12px;
+}
+
+.pine-delivery-option p {
+  font:
+    11px/1.5 Arial,
+    sans-serif;
+  margin: 4px 0 0;
+  color: #647982;
+}
+
+.pine-delivery-option>svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.pine-purchase-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.pine-product-quantity {
+  display: flex;
+  width: 110px;
+  flex-shrink: 0;
+  height: 42px;
+}
+
+.pine-product-quantity button {
+  width: 34px;
+  border: 1px solid #d3dacd;
+  background: #f0f3ea;
+  border-radius: 5px;
+  color: #005c53;
+  font-size: 21px;
+  cursor: pointer;
+}
+
+.pine-product-quantity input {
+  width: 42px;
+  min-width: 0;
+  text-align: center;
+  border: 1px solid #d3dacd;
+  border-inline: 0;
+  border-radius: 0;
+  background: white;
+  color: #102d35;
+  appearance: textfield;
+  padding: 0;
+  font-size: 13px;
+}
+
+.pine-product-quantity input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.pine-product-quantity button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pine-product-add {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #005c53;
+  background: linear-gradient(100deg, #003f38, #00796b);
+  color: white;
+  font:
+    600 17px Georgia,
+    serif;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.pine-product-add:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.pine-product-save {
+  width: calc(100% - 120px);
+  margin: 8px 0 13px 120px;
+  padding: 8px;
+  background: #f7f6f4;
+  border: 1px solid #d3dacd;
+  border-radius: 5px;
+  color: #005c53;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.pine-selected-price {
+  margin: 4px 0 12px;
+}
+
+.pine-selected-price section {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.pine-selected-price section>p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #005c53;
+}
+
+.pine-price-disclosure :is(summary, .pine-motion-price-trigger) {
+  cursor: pointer;
+  color: #647982;
+  font-size: 11px;
+}
+
+:is(.pine-price-disclosure[open], .pine-price-disclosure[data-state="open"])>small {
+  display: block;
+  font-size: 10px;
+  margin: 10px 0;
+}
+
+.pine-selected-price .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pine-selected-price .row label {
+  font-size: 11px;
+}
+
+.pine-selected-price .row input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #d3dacd;
+}
+
+.pine-selected-price .row button {
+  background: #e6eee3;
+  color: #003f38;
+  border: 1px solid #d3dacd;
+  border-radius: 5px;
+  font-size: 10px;
+  padding: 7px;
+}
+
+.pine-purchase-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f7f6f4;
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 10px;
+  color: #003f38;
+}
+
+.pine-purchase-note>svg {
+  color: #b88b30;
+  flex-shrink: 0;
+}
+
+.pine-purchase-note a {
+  margin-left: auto;
+  font-size: 10px;
+  white-space: nowrap;
+  color: #003f38;
+  text-decoration: underline;
+}
+
+.pine-purchase-trust {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid #e4e7dd;
+}
+
+.pine-purchase-trust>span {
+  display: flex;
+  gap: 9px;
+  color: #005c53;
+  align-items: center;
+}
+
+.pine-purchase-trust svg {
+  flex-shrink: 0;
+}
+
+.pine-purchase-trust small {
+  font:
+    9px/1.4 Arial,
+    sans-serif;
+  color: #647982;
+}
+
+.pine-detail-about {
+  position: relative;
+  margin-top: -180px;
+  padding: 55px 0 25px;
+  min-height: 300px;
+  background: #f7f6f4;
+  border-radius: 50% 16% 0 0 / 5% 7% 0 0;
+}
+
+.pine-detail-about::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 56%;
+  height: 180px;
+  background: url("/home/product-mountains.svg") right bottom/contain no-repeat;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.pine-detail-about-copy {
+  max-width: 49%;
+  position: relative;
+  z-index: 1;
+  padding-left: 40px;
+}
+
+.pine-detail-about h2 {
+  font:
+    700 29px/1.1 Georgia,
+    serif;
+  color: #003f38;
+  margin: 9px 0 15px;
+}
+
+.pine-detail-about-copy>p {
+  font:
+    14px/1.4 Georgia,
+    serif;
+  color: #647982;
+  margin: 0 0 14px;
+}
+
+.pine-detail-page .pine-book-facts {
+  display: grid;
+  grid-template-columns: 0.8fr 0.9fr 1.3fr;
+  gap: 16px;
+  padding-top: 13px;
+  margin: 0;
+  border-top: 1px solid #d7dfcd;
+}
+
+.pine-detail-page .pine-book-facts>div {
+  border-right: 1px solid #d7dfcd;
+  padding: 0 8px 0 0;
+}
+
+.pine-detail-page .pine-book-facts>div:last-child {
+  border: 0;
+}
+
+.pine-detail-page .pine-book-facts dt {
+  font:
+    10px Arial,
+    sans-serif;
+  color: #647982;
+  margin-bottom: 5px;
+}
+
+.pine-detail-page .pine-book-facts dd {
+  margin: 0;
+  color: #003f38;
+  font:
+    600 12px Georgia,
+    serif;
+}
+
+.pine-detail-edition-links {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+.pine-detail-edition-links a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 10px;
+  color: #005c53;
+}
+
+.pine-detail-reviews {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 25px;
+  padding: 28px 0 18px;
+}
+
+.pine-review-summary {
+  border-right: 1px solid #e5e7e1;
+  padding-right: 20px;
+}
+
+.pine-detail-reviews h2,
+.pine-related-books h2 {
+  font:
+    700 26px Georgia,
+    serif;
+  color: #003f38;
+  margin: 0 0 10px;
+}
+
+.pine-review-summary>p {
+  font:
+    10px/1.5 Arial,
+    sans-serif;
+  color: #647982;
+}
+
+.pine-review-average {
+  font-size: 20px;
+  color: #005c53;
+}
+
+.pine-review-average small {
+  font:
+    12px Arial,
+    sans-serif;
+}
+
+.pine-write-review {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 11px;
+  padding: 9px 16px;
+  border: 1px solid #d3dacd;
+  border-radius: 4px;
+  background: #f0f3ea;
+  color: #005c53;
+  text-decoration: none;
+}
+
+.pine-reader-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pine-reader-cards>article {
+  border: 1px solid #e8e9e3;
+  border-radius: 7px;
+  box-shadow: 0 3px 8px #003f3806;
+  padding: 14px;
+}
+
+.pine-reader-stars {
+  display: flex;
+  color: #f3ad46;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+
+.pine-reader-stars time {
+  color: #647982;
+  font-size: 9px;
+  margin-left: 7px;
+}
+
+.pine-reader-cards h3 {
+  font:
+    700 15px/1.3 Georgia,
+    serif;
+  color: #003f38;
+  margin: 10px 0 7px;
+}
+
+.pine-reader-cards p {
+  font:
+    12px/1.4 Georgia,
+    serif;
+  color: #647982;
+}
+
+.pine-reader-cards article>span {
+  color: #005c53;
+  font-size: 10px;
+}
+
+.pine-no-reviews {
+  grid-column: 1/-1;
+  border: 1px dashed #d7dfcd;
+  border-radius: 7px;
+  padding: 22px;
+  text-align: center;
+  color: #779582;
+}
+
+.pine-review-disclosure {
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: #005c53;
+}
+
+.pine-review-disclosure>summary {
+  cursor: pointer;
+}
+
+.pine-review-disclosure .panel {
+  margin-top: 12px !important;
+  box-shadow: none;
+}
+
+.pine-related-books {
+  padding: 10px 0 25px;
+}
+
+.pine-related-books>div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.pine-related-books h2 {
+  font-size: 22px;
+  margin: 0;
+}
+
+.pine-related-books>div>a {
+  font-size: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: #005c53;
+}
+
+.pine-related-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.pine-related-row .pine-book-card {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-content: start;
+  gap: 5px 14px;
+  padding: 0 14px 0 0;
+  border: 0;
+  border-right: 1px solid #e8e9e3;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.pine-related-row .pine-cover-link {
+  grid-row: span 6;
+  width: 76px;
+  height: auto;
+  margin: 0;
+}
+
+.pine-related-row .pine-book-title {
+  font-size: 12px;
+  margin: 7px 10px 0 0;
+}
+
+.pine-related-row .pine-book-author {
+  font-size: 10px;
+}
+
+.pine-related-row .pine-book-price {
+  font-size: 12px;
+}
+
+.pine-related-row .pine-wishlist-heart {
+  top: -10px;
+  right: 0;
+}
+
+.pine-related-row .pine-add {
+  font-size: 9px;
+  min-height: 26px;
+  gap: 4px;
+}
+
+.pine-related-row .pine-add svg {
+  width: 11px;
+}
+
+@media (max-width: 1000px) {
+  .pine-detail-top {
+    gap: 25px;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .pine-gallery {
+    grid-template-columns: 55px minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .pine-detail-benefits small {
+    font-size: 9px;
+  }
+
+  .pine-detail-benefits {
+    gap: 5px;
+  }
+
+  .pine-detail-benefits svg {
+    padding: 5px;
+    width: 19px;
+  }
+
+  .pine-detail-about {
+    margin-top: -135px;
+  }
+
+  .pine-detail-about-copy {
+    padding-left: 0;
+  }
+
+  .pine-purchase-trust {
+    flex-wrap: wrap;
+  }
+
+  .pine-related-row {
+    gap: 15px;
+  }
+
+  .pine-related-row .pine-book-card {
+    display: flex;
+    padding: 0;
+    border: 0;
+  }
+
+  .pine-related-row .pine-cover-link {
+    width: 95px;
+  }
+
+  .pine-related-row .pine-add {
+    width: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  .pine-detail-container {
+    width: calc(100% - 32px);
+  }
+
+  .pine-detail-top {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .pine-gallery {
+    grid-template-columns: 55px minmax(0, 1fr);
+  }
+
+  .pine-gallery-stage {
+    min-height: 0;
+  }
+
+  .pine-detail-page .pine-product-main h1 {
+    font-size: 36px;
+  }
+
+  .pine-detail-about {
+    margin-top: 24px;
+    padding-top: 35px;
+  }
+
+  .pine-detail-about-copy {
+    max-width: none;
+  }
+
+  .pine-detail-about::after {
+    opacity: 0.15;
+    width: 80%;
+  }
+
+  .pine-detail-reviews {
+    grid-template-columns: 1fr;
+  }
+
+  .pine-review-summary {
+    border: 0;
+  }
+
+  .pine-reader-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .pine-detail-benefits {
+    justify-content: flex-start;
+    gap: 18px;
+  }
+
+  .pine-detail-benefits small {
+    font-size: 10px;
+  }
+
+  .pine-detail-benefits svg {
+    width: 22px;
+    padding: 7px;
+  }
+
+  .pine-related-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 20px;
+  }
+
+  .pine-related-row .pine-book-card {
+    display: grid;
+    grid-template-columns: 65px minmax(0, 1fr);
+    gap: 5px 10px;
+  }
+
+  .pine-related-row .pine-cover-link {
+    width: 65px;
+  }
+
+  .pine-related-row .pine-add {
+    grid-column: 1/-1;
+  }
+
+  .pine-related-row .pine-wishlist-heart {
+    right: -4px;
+  }
+
+  .pine-related-row .pine-book-title {
+    font-size: 11px;
+  }
+
+  .pine-detail-about h2 {
+    font-size: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pine-gallery-scene {
+    transition: none;
+  }
+}
+
+html[data-theme="dark"] .pine-detail-page {
+  background: #181818;
+}
+
+html[data-theme="dark"] .pine-detail-page .pine-product-main h1,
+html[data-theme="dark"] .pine-detail-about h2,
+html[data-theme="dark"] .pine-detail-reviews h2,
+html[data-theme="dark"] .pine-related-books h2,
+html[data-theme="dark"] .pine-format-picker legend {
+  color: #ececec;
+}
+
+html[data-theme="dark"] .pine-purchase-panel,
+html[data-theme="dark"] .pine-detail-about {
+  background: #252525;
+  border-color: #4f4f4f;
+}
+
+html[data-theme="dark"] .pine-format-picker label {
+  background: #333333;
+  color: #ececec;
+  border-color: #5a5a5a;
+}
+
+html[data-theme="dark"] .pine-detail-about p,
+html[data-theme="dark"] .pine-detail-page .pine-product-intro {
+  color: #c7c7c7;
+}
+
+html[data-theme="dark"] .pine-detail-page .pine-book-facts dd {
+  color: #ececec;
+}
+
+.pine-detail-page .pine-product-main h1 {
+  max-width: 390px;
+}
+
+.pine-detail-page .pine-product-intro {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.pine-write-review {
+  cursor: pointer;
+}
+
+@media (min-width: 1001px) {
+  .pine-detail-about {
+    margin-top: -285px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  .pine-detail-about {
+    margin-top: -230px;
+  }
+}
+
+/* Product-page refinements: match the shared navigation container. */
+.pine-detail-container {
+  width: min(1440px, calc(100% - 64px));
+  max-width: none;
+}
+
+.pine-detail-top {
+  gap: 48px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+
+.pine-detail-page .pine-breadcrumb {
+  padding: 7px 0;
+  margin-bottom: 18px;
+}
+
+.pine-detail-page .pine-product-main h1 {
+  max-width: 510px;
+  font-size: clamp(36px, 3.2vw, 52px);
+  margin: 10px 0 14px;
+}
+
+.pine-detail-first-review {
+  display: inline-block;
+  margin-bottom: 5px;
+}
+
+.pine-detail-page .pine-product-intro {
+  margin: 12px 0 18px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.pine-detail-benefits {
+  margin: 0 0 20px;
+}
+
+.pine-purchase-panel {
+  padding: 20px;
+}
+
+.pine-gallery-stage>button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  box-shadow: 0 3px 12px #003f3826;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+
+.pine-gallery-stage>button:hover {
+  background: #ddf2ec;
+  box-shadow: 0 4px 15px #003f3840;
+}
+
+.pine-gallery-prev svg {
+  transform: rotate(90deg);
+}
+
+.pine-gallery-next svg {
+  transform: rotate(-90deg);
+}
+
+.pine-gallery-stage>button:focus-visible,
+.pine-gallery-thumbnails button:focus-visible {
+  outline: 3px solid #137c6d;
+  outline-offset: 3px;
+}
+
+.pine-gallery-dots {
+  padding: 22px 0;
+  gap: 8px;
+}
+
+.pine-single-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #d3dacd;
+  border-radius: 6px;
+  background: #f7f6f4;
+  color: #005c53;
+  font:
+    12px Arial,
+    sans-serif;
+  white-space: nowrap;
+}
+
+.pine-quantity-note {
+  margin: 8px 0 0;
+  font:
+    11px/1.5 Arial,
+    sans-serif;
+  color: #647982;
+}
+
+.pine-product-save {
+  width: 100%;
+  margin: 12px 0 18px;
+  min-height: 38px;
+}
+
+.pine-product-add {
+  min-height: 44px;
+}
+
+.pine-selected-price {
+  padding-top: 2px;
+  margin: 0 0 18px;
+}
+
+.pine-selected-price section>p {
+  font-size: 25px;
+  margin-bottom: 10px;
+}
+
+.pine-selected-price :is(.pine-price-disclosure[open], .pine-price-disclosure[data-state="open"]) {
+  padding: 14px;
+  margin-top: 12px;
+  border: 1px solid #dce4d6;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.pine-selected-price .pine-price-disclosure>small {
+  color: #7b8d84;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.pine-selected-price .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  align-items: end;
+  margin-top: 14px;
+}
+
+.pine-selected-price .row label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #102d35;
+  font-size: 12px;
+}
+
+.pine-selected-price .row input {
+  height: 42px;
+  min-height: 42px;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.pine-selected-price .row button {
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 6px;
+  font:
+    600 12px Arial,
+    sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pine-selected-price .row button:first-of-type {
+  color: #fff;
+  background: #005c53;
+  border-color: #005c53;
+}
+
+.pine-selected-price .row button:last-of-type {
+  color: #005c53;
+  background: #f0f5ed;
+  border-color: #d3dacd;
+}
+
+.pine-selected-price .row button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.pine-selected-price section>[role="status"] {
+  padding: 10px 12px;
+  background: #eaf3e8;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.pine-detail-about-copy {
+  padding-left: 0;
+  max-width: 49%;
+}
+
+.pine-detail-about {
+  padding-top: 48px;
+}
+
+.pine-detail-reviews {
+  padding-top: 36px;
+  padding-bottom: 24px;
+}
+
+.pine-related-books {
+  padding-top: 18px;
+  padding-bottom: 38px;
+}
+
+@media (min-width: 1251px) {
+  .pine-detail-about {
+    margin-top: -240px;
+  }
+}
+
+@media (max-width: 1250px) {
+  .pine-detail-container {
+    width: calc(100% - 40px);
+  }
+
+  .pine-detail-top {
+    gap: 32px;
+  }
+
+  .pine-selected-price .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pine-selected-price .row label {
+    grid-column: 1/-1;
+  }
+}
+
+@media (max-width: 760px) {
+  .pine-detail-top {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .pine-detail-about {
+    margin-top: 24px;
+  }
+
+  .pine-detail-about-copy {
+    max-width: none;
+  }
+
+  .pine-purchase-panel {
+    padding: 16px;
+  }
+
+  .pine-detail-page .pine-product-main h1 {
+    font-size: 36px;
+  }
+
+  .pine-detail-page .pine-breadcrumb {
+    margin-bottom: 12px;
+  }
+
+  .pine-single-copy {
+    padding: 0 9px;
+    font-size: 11px;
+  }
+
+  .pine-product-add {
+    font-size: 16px;
+  }
+
+  .pine-gallery-stage>button {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (max-width: 700px) {
+  .pine-detail-container {
+    width: calc(100% - 32px);
+  }
+}
+
+html[data-theme="dark"] .pine-selected-price :is(.pine-price-disclosure[open], .pine-price-disclosure[data-state="open"]) {
+  background: #1f1f1f;
+  border-color: #5a5a5a;
+}
+
+html[data-theme="dark"] .pine-selected-price .row label {
+  color: #ececec;
+}
+
+html:has(.pine-review-modal[open]) {
+  overflow: hidden;
+}
+
+.pine-review-modal {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #dbe5da;
+  border-radius: 16px;
+  color: #102d35;
+  background: #fff;
+  box-shadow: 0 24px 80px #001f3850;
+}
+
+.pine-review-modal::backdrop {
+  background: #002820aa;
+  backdrop-filter: blur(5px);
+}
+
+.pine-review-modal[open] {
+  animation: pine-review-enter 0.2s ease-out;
+}
+
+.pine-review-modal-content {
+  position: relative;
+  padding: 32px;
+}
+
+.pine-review-modal-close {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: #f0f5ed;
+  color: #005c53;
+  width: 32px;
+  height: 37px;
+  font-size: 23px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pine-review-modal .panel {
+  padding: 0;
+  margin: 0 !important;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.pine-review-modal h2 {
+  font:
+    700 27px/1.2 Georgia,
+    serif;
+  color: #003f38;
+  padding-right: 24px;
+  margin: 0 0 12px;
+}
+
+.pine-review-modal .panel>p {
+  font:
+    13px/1.6 Arial,
+    sans-serif;
+  color: #647982;
+  margin: 0 0 24px;
+}
+
+.pine-review-modal .form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pine-review-modal .form label {
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pine-review-modal input,
+.pine-review-modal textarea {
+  border: 1px solid #d5dfd2;
+  border-radius: 7px;
+  padding: 11px 12px;
+  font:
+    14px Arial,
+    sans-serif;
+  background: #fff;
+  color: #102d35;
+}
+
+.pine-review-modal textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+.pine-review-modal .form>button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 7px;
+  background: #005c53;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pine-review-modal :focus-visible {
+  outline: 2px solid #137c6d;
+  outline-offset: 3px;
+}
+
+@keyframes pine-review-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pine-review-modal[open] {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .pine-review-modal-content {
+    padding: 28px 22px;
+  }
+}
+
+html[data-theme="dark"] .pine-review-modal {
+  background: #252525;
+  color: #ececec;
+  border-color: #5a5a5a;
+}
+
+html[data-theme="dark"] .pine-review-modal h2 {
+  color: #ececec;
+}
+
+html[data-theme="dark"] .pine-review-modal input,
+html[data-theme="dark"] .pine-review-modal textarea {
+  background: #1f1f1f;
+  color: #ececec;
+  border-color: #5a5a5a;
+}

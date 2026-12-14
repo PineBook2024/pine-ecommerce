@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+backend/
+.tools/
+node_modules/
+.next/
+dist/
+.expo/
+packages/api-contract/src/generated.ts
+specification.txt

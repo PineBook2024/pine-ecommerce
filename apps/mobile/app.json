@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Pine Book Publishing",
+    "slug": "book-marketplace",
+    "scheme": "bookmarketplace",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/images/icon.png",
+    "ios": {
+      "bundleIdentifier": "com.bookmarketplace.app",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.pinebookpublishing",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "backgroundColor": "#182239"
+      }
+    },
+    "web": {
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#087f78",
+          "image": "./assets/images/pine-book-logo.webp",
+          "imageWidth": 110
+        }
+      ],
+      "expo-secure-store",
+      "expo-document-picker",
+      "expo-sharing",
+      "./plugins/with-android-build-fixes.cjs"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

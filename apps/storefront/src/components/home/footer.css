@@ -1,0 +1,341 @@
+﻿/* One shared footer for every storefront route. */
+.pine-global-footer {
+  background: #f7f6f4;
+  color: #172d35;
+  padding: 44px 32px 0;
+  font:
+    14px/1.45 Arial,
+    sans-serif;
+  border-top: 1px solid #eeece8;
+}
+
+.pine-global-footer-inner {
+  max-width: 1434px;
+  margin: 0 auto;
+}
+
+.pine-global-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.pine-global-footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.pine-global-footer a:focus-visible,
+.pine-global-footer button:focus-visible,
+.pine-global-footer input:focus-visible {
+  outline: 2px solid #137c6d;
+  outline-offset: 4px;
+}
+
+.pine-global-footer-main {
+  display: grid;
+  grid-template-columns: minmax(360px, 2.2fr) repeat(3, minmax(130px, 1fr));
+  gap: 68px;
+  padding-bottom: 50px;
+}
+
+.pine-footer-invitation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 26px;
+  padding: 0 0 28px;
+  border-bottom: 1px solid #dedbd7;
+}
+
+.pine-footer-invitation p {
+  margin: 0;
+  max-width: 310px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.pine-footer-solid {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 11px 17px;
+  border: 1px solid #003f38;
+  border-radius: 7px;
+  background: #003f38;
+  color: #fff !important;
+  font:
+    600 14px/1.3 Arial,
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.2s;
+}
+
+.pine-global-footer .pine-footer-solid:hover {
+  background: #003f38;
+  border-color: #003f38;
+  text-decoration: none;
+}
+
+.pine-footer-solid:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.pine-footer-newsletter {
+  padding-top: 27px;
+}
+
+.pine-footer-newsletter h2 {
+  font:
+    600 16px/1.4 Arial,
+    sans-serif;
+  color: inherit;
+  margin: 0 0 12px;
+}
+
+.pine-footer-newsletter form {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+
+.pine-footer-newsletter input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  border: 1px solid #dcd9d5;
+  border-radius: 7px;
+  background: #fff;
+  color: #172d35;
+  padding: 11px 15px;
+  font:
+    14px Arial,
+    sans-serif;
+}
+
+.pine-footer-consent {
+  font:
+    12px/1.5 Arial,
+    sans-serif;
+  color: #70818a;
+  margin: 15px 0 0;
+}
+
+.pine-footer-consent a:hover {
+  color: #003f38;
+}
+
+.pine-footer-newsletter-message {
+  font:
+    13px/1.5 Arial,
+    sans-serif;
+  color: #005c53;
+  margin: 13px 0 0;
+}
+
+.pine-footer-newsletter-message a {
+  text-decoration: underline;
+}
+
+.pine-global-footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.pine-global-footer-links h2 {
+  font:
+    600 14px/1.4 Arial,
+    sans-serif;
+  color: inherit;
+  margin: 0;
+}
+
+.pine-global-footer-links a {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.pine-global-footer-bottom {
+  border-top: 1px solid #dedbd7;
+  min-height: 78px;
+  padding: 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.pine-footer-legal {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 17px;
+  font-size: 12px;
+}
+
+.pine-footer-legal small {
+  font-size: inherit;
+}
+
+.pine-footer-legal>a::before {
+  content: "·";
+  display: inline-block;
+  margin-right: 17px;
+  color: #8a9292;
+}
+
+.pine-footer-contact {
+  display: flex;
+  gap: 18px;
+}
+
+.pine-footer-contact a {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  color: #232825;
+}
+
+html[data-theme="dark"] .pine-global-footer {
+  background: #171717;
+  color: #e7eeea;
+  border-top-color: #373737;
+}
+
+html[data-theme="dark"] .pine-footer-invitation,
+html[data-theme="dark"] .pine-global-footer-bottom {
+  border-color: #373737;
+}
+
+html[data-theme="dark"] .pine-footer-consent {
+  color: #b1b1b1;
+}
+
+html[data-theme="dark"] .pine-footer-newsletter input {
+  background: #282828;
+  border-color: #595959;
+  color: #e7eeea;
+}
+
+html[data-theme="dark"] .pine-footer-newsletter-message,
+html[data-theme="dark"] .pine-footer-contact a {
+  color: #d5d5d5;
+}
+
+@media (max-width: 1200px) {
+  .pine-global-footer-main {
+    gap: 32px;
+    grid-template-columns: minmax(320px, 2fr) repeat(3, minmax(120px, 1fr));
+  }
+}
+
+@media (max-width: 950px) {
+  .pine-global-footer-main {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .pine-global-footer-intro {
+    grid-column: 1/-1;
+    max-width: 620px;
+  }
+
+  .pine-global-footer-bottom {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .pine-global-footer {
+    padding: 30px 22px 0;
+  }
+
+  .pine-global-footer-main {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px 20px;
+    padding-bottom: 30px;
+  }
+
+  .pine-footer-invitation {
+    align-items: flex-start;
+    gap: 18px;
+    padding-bottom: 24px;
+  }
+
+  .pine-footer-invitation p {
+    font-size: 13px;
+  }
+
+  .pine-footer-invitation .pine-footer-solid {
+    padding: 10px 13px;
+    font-size: 12px;
+  }
+
+  .pine-footer-newsletter {
+    padding-top: 23px;
+  }
+
+  .pine-footer-newsletter h2 {
+    font-size: 15px;
+  }
+
+  .pine-footer-consent {
+    font-size: 11px;
+  }
+
+  .pine-global-footer-links {
+    gap: 12px;
+  }
+
+  .pine-global-footer-links a {
+    font-size: 13px;
+  }
+
+  .pine-global-footer-bottom {
+    flex-direction: column;
+    gap: 18px;
+    padding: 23px 0;
+  }
+
+  .pine-footer-legal {
+    gap: 10px 14px;
+    line-height: 1.6;
+  }
+
+  .pine-footer-legal small {
+    flex-basis: 100%;
+  }
+
+  .pine-footer-legal>a::before {
+    display: none;
+  }
+}
+
+/* Match the navigation and product content width at each breakpoint. */
+.pine-global-footer {
+  padding-inline: 0;
+}
+
+.pine-global-footer-inner {
+  width: min(1440px, calc(100% - 64px));
+  max-width: none;
+}
+
+@media(max-width:1250px) {
+  .pine-global-footer-inner {
+    width: calc(100% - 40px);
+  }
+}
+
+@media(max-width:700px) {
+  .pine-global-footer-inner {
+    width: calc(100% - 32px);
+  }
+}

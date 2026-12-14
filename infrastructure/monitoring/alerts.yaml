@@ -1,0 +1,42 @@
+groups:
+  - name: marketplace
+    rules:
+      - alert: MarketplaceApiUnavailable
+        expr: probe_success{job="marketplace-api"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "API health probe failed" }
+      - alert: MarketplaceQueueFailedJobs
+        expr: marketplace_failed_jobs > 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          { summary: "Inspect failed jobs and request correlation IDs" }
+      - alert: MarketplacePodBlocked
+        expr: marketplace_pod_blocked > 0
+        for: 15m
+        labels: { severity: warning }
+        annotations: { summary: "POD orders need operations review" }
+      - alert: MarketplaceSchedulerStale
+        expr: marketplace_scheduler_age_seconds > 180
+        for: 3m
+        labels: { severity: critical }
+        annotations: { summary: "Scheduler heartbeat is stale" }
+      - alert: MarketplaceWorkerStale
+        expr: marketplace_worker_age_seconds > 180
+        for: 3m
+        labels: { severity: critical }
+        annotations: { summary: "Queue worker heartbeat is stale" }
+      - alert: MarketplaceFinanceExceptions
+        expr: marketplace_finance_exceptions > 0
+        for: 15m
+        labels: { severity: warning }
+        annotations: { summary: "Review protected financial exceptions" }
+      - alert: MarketplaceServerErrors
+        expr: marketplace_server_errors_24h > 10
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          {
+            summary: "Inspect correlated server failures; no request payloads in alerts",
+          }

@@ -1,0 +1,36 @@
+{
+  "name": "book-marketplace",
+  "private": true,
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev:storefront": "pnpm --filter @books/storefront dev",
+    "dev:dashboard": "pnpm --filter @books/dashboard dev",
+    "dev:mobile": "pnpm --filter @books/mobile start",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm --filter @books/storefront --filter @books/dashboard build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "contract:generate": "openapi-typescript packages/api-contract/openapi.json -o packages/api-contract/src/generated.ts",
+    "contract:check": "pnpm contract:generate && git diff --exit-code -- packages/api-contract/src/generated.ts",
+    "test:e2e": "playwright test",
+    "test:mobile-session": "node --experimental-strip-types --test tests/mobile-session.test.mts",
+    "test:catalog-hash": "node --experimental-strip-types --test tests/catalog-upload-hash.test.mts",
+    "test:pricing-client": "node --experimental-strip-types --test tests/pricing-client.test.mts",
+    "test:commerce-client": "node --experimental-strip-types --test tests/commerce-client.test.mts",
+    "test:fulfillment-client": "node --experimental-strip-types --test tests/fulfillment-client.test.mts",
+    "test:finance-client": "node --experimental-strip-types --test tests/finance-client.test.mts",
+    "test:operations-client": "node --experimental-strip-types --test tests/operations-client.test.mts"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "prettier": "^3.6.2",
+    "eslint": "^10.12.0",
+    "typescript-eslint": "^8.48.0",
+    "openapi-typescript": "^7.10.1",
+    "@playwright/test": "^1.56.1"
+  }
+}

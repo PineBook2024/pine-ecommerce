@@ -1,0 +1,14 @@
+.git
+.tools
+**/node_modules
+**/vendor
+**/.next
+**/dist
+**/.expo
+**/.env
+**/.env.*
+**/*.log
+**/storage/logs
+**/storage/app
+**/*.key
+test-results

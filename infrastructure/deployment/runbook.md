@@ -1,0 +1,15 @@
+# Deployment and recovery runbook
+
+Separate dev, staging and production accounts, databases, object buckets, signing identities and secrets. Deploy the same reviewed revision through staging; never attach a preview to production finance data. `.env.example` files list names, not credentials. Store actual values in the deployment secret manager. The Laravel image is Linux/PHP-FPM and needs the supplied Nginx root/proxy configuration; Next.js apps run as separate Node services. Do not deploy the local PHP development server to production.
+
+Release order: restore-tested backup → migrations on one designated job → API → queue workers/scheduler → web apps → smoke tests → signed native builds. Compile the OpenAPI client with the same revision. Laravel `config:cache` and `route:cache` happen only after environment injection. Set debug off, HTTPS, secure cookies, private object ACLs and exact public URL origins. Configure trusted proxies for the actual hosting environment; never trust arbitrary forwarded headers from the public internet.
+
+Use Redis/Horizon on Linux. Worker timeout 120 seconds must remain below queue retry-after 180 seconds. Scan/search/notification failures go to failed jobs; inspect the reason before retrying. No production payment/POD/payout adapter is active. Enable one only after its own signature/idempotency, timeout, refund, dispute and provider statement tests pass.
+
+Monitoring templates require a real probe/scrape integration before their rules function. Track API liveness and dependency readiness separately, failed jobs, long queue age, quarantined file scans, blocked POD items, reconciliation variance, webhook rejections and database/storage capacity. Correlate error envelopes and audit entries using request IDs. Avoid recording passwords, bearer tokens, signed links or private file contents. Alert destinations/on-call are unconfigured.
+
+Database backup: use `pg_dump -Fc` to encrypted restricted storage, retain a defined schedule, and back up private objects/version metadata as well. Keep encryption keys separately. Test `pg_restore --exit-on-error --no-owner` into a newly created isolated database, validate counts/constraints, then run smoke tests against that isolated environment. Never restore over production as a routine verification step. A local dump/restore into a separate database was executed; offsite encrypted backup scheduling and object-store recovery remain unverified.
+
+Rollback: web/API binaries may roll back only while schema-compatible. Pause workers and disable external writes before incident recovery. Preserve immutable journals and audit history; use forward repairs and reconciliation. Financial duplicates require investigation, not deletion. Re-test callback idempotency before resuming.
+
+Staging/production credentials, cloud resources, domains and native signing are deliberately not provisioned. `.github/workflows/ci.yml` provides quality/acceptance automation; it has not been executed on GitHub. Image digests and production image security scans must be pinned/reviewed before deployment; local Compose tags are development conveniences.

@@ -1,0 +1,360 @@
+﻿.page {
+  width: min(1440px, calc(100% - 64px));
+  margin: 26px auto 58px;
+  color: #102d35;
+}
+.breadcrumb {
+  display: flex;
+  gap: 12px;
+  font:
+    12px Arial,
+    sans-serif;
+  color: #647982;
+  margin-bottom: 22px;
+}
+.breadcrumb a {
+  color: #005c53;
+  text-decoration: none;
+}
+.hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 32px;
+  align-items: center;
+  padding: 40px 45px;
+  background:
+    radial-gradient(ellipse at 90% 100%, #30968766, transparent 60%),
+    linear-gradient(110deg, #003f38, #005c53);
+  border-radius: 16px;
+  color: #f0f8f5;
+  overflow: hidden;
+}
+.eyebrow {
+  font:
+    600 10px Arial,
+    sans-serif;
+  letter-spacing: 2.4px;
+  color: #e8c58a;
+}
+.hero h1 {
+  font:
+    700 clamp(30px, 3vw, 47px)/1.1 Georgia,
+    serif;
+  color: #fff;
+  margin: 14px 0;
+}
+.hero p {
+  font:
+    14px/1.6 Arial,
+    sans-serif;
+  color: #c3ded4;
+  margin: 0 0 22px;
+}
+.hero a {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 18px;
+  background: #e8c58a;
+  color: #003f38;
+  text-decoration: none;
+  border-radius: 7px;
+  font:
+    600 13px Arial,
+    sans-serif;
+}
+.heroArt {
+  display: flex;
+  gap: 26px;
+  align-items: center;
+  padding-right: 30px;
+  color: #e8c58a;
+}
+.heroArt > span {
+  font:
+    italic 24px/1.3 Georgia,
+    serif;
+}
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 30px 0 18px;
+}
+.sectionHeading h2 {
+  font:
+    700 24px Georgia,
+    serif;
+  color: inherit;
+  margin: 0;
+}
+.sectionHeading > span {
+  font:
+    12px Arial,
+    sans-serif;
+  color: #647982;
+}
+.primaryGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.primaryCard {
+  display: flex;
+  flex-direction: column;
+  padding: 25px;
+  border: 1px solid #e0e8df;
+  border-radius: 12px;
+  background: #fff;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.primaryCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px #003f3810;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  background: #ddf2ec;
+  color: #137c6d;
+  border-radius: 13px;
+  margin-bottom: 18px;
+}
+.primaryCard h3 {
+  font:
+    700 22px Georgia,
+    serif;
+  margin: 0 0 10px;
+  color: inherit;
+}
+.primaryCard p {
+  font:
+    13px/1.6 Arial,
+    sans-serif;
+  color: #647982;
+  margin: 0 0 22px;
+  max-width: 320px;
+}
+.cardAction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font:
+    600 12px Arial,
+    sans-serif;
+  color: #137c6d;
+  margin-top: auto;
+}
+.lower {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 28px;
+  margin-top: 5px;
+}
+.settingsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid #e0e8df;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 22px 18px;
+  border-bottom: 1px solid #e7ede4;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+}
+.setting:nth-child(odd) {
+  border-right: 1px solid #e7ede4;
+}
+.setting:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+.setting:hover {
+  background: #f0f8f5;
+}
+.smallIcon {
+  color: #137c6d;
+  flex-shrink: 0;
+}
+.setting > div {
+  flex: 1;
+  min-width: 0;
+}
+.setting h3 {
+  font:
+    600 13px Arial,
+    sans-serif;
+  color: inherit;
+  margin: 0 0 7px;
+}
+.setting p {
+  font:
+    12px/1.5 Arial,
+    sans-serif;
+  color: #647982;
+  margin: 0;
+}
+.setting > svg {
+  flex-shrink: 0;
+  color: #789487;
+}
+.accountCard {
+  align-self: end;
+  border: 1px solid #e0e8df;
+  border-radius: 12px;
+  padding: 25px;
+  background: #f4f8f0;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 49px;
+  border-radius: 50%;
+  background: #e8c58a;
+  color: #003f38;
+  font:
+    700 23px Georgia,
+    serif;
+  margin-bottom: 14px;
+}
+.accountCard h2 {
+  font:
+    700 21px Georgia,
+    serif;
+  color: inherit;
+  margin: 0 0 8px;
+}
+.accountCard p {
+  color: #647982;
+  font:
+    12px/1.6 Arial,
+    sans-serif;
+  margin: 0 0 14px;
+}
+.email {
+  overflow-wrap: anywhere;
+}
+.verification {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  padding: 6px 9px;
+  background: #ddf2ec;
+  color: #005c53;
+  font:
+    11px Arial,
+    sans-serif;
+  border-radius: 5px;
+}
+.accountDivider {
+  border-top: 1px solid #dce5d6;
+  margin: 20px 0;
+}
+.accountCard > a {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #005c53;
+  font:
+    600 12px Arial,
+    sans-serif;
+  text-decoration: none;
+  margin-top: 15px;
+}
+.page a:focus-visible {
+  outline: 2px solid #137c6d;
+  outline-offset: 4px;
+}
+@media (max-width: 1250px) {
+  .page {
+    width: calc(100% - 40px);
+  }
+  .heroArt {
+    padding: 0;
+  }
+  .heroArt > span {
+    display: none;
+  }
+}
+@media (max-width: 950px) {
+  .lower {
+    grid-template-columns: 1fr;
+  }
+  .accountCard {
+    align-self: auto;
+  }
+  .primaryGrid {
+    gap: 14px;
+  }
+  .primaryCard {
+    padding: 20px;
+  }
+}
+@media (max-width: 700px) {
+  .page {
+    width: calc(100% - 32px);
+    margin-top: 18px;
+  }
+  .hero {
+    padding: 27px 24px;
+  }
+  .heroArt {
+    display: none;
+  }
+  .primaryGrid,
+  .settingsGrid {
+    grid-template-columns: 1fr;
+  }
+  .setting:nth-child(odd) {
+    border-right: 0;
+  }
+  .setting:nth-last-child(2) {
+    border-bottom: 1px solid #e7ede4;
+  }
+  .sectionHeading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sectionHeading h2 {
+    font-size: 23px;
+  }
+}
+:global(html[data-theme="dark"]) .page {
+  color: #ececec;
+}
+:global(html[data-theme="dark"]) .primaryCard,
+:global(html[data-theme="dark"]) .setting {
+  background: #252525;
+  border-color: #5a5a5a;
+}
+:global(html[data-theme="dark"]) .accountCard {
+  background: #1f1f1f;
+  border-color: #5a5a5a;
+}
+:global(html[data-theme="dark"]) .settingsGrid {
+  border-color: #5a5a5a;
+}
+:global(html[data-theme="dark"]) .primaryCard p,
+:global(html[data-theme="dark"]) .setting p,
+:global(html[data-theme="dark"]) .accountCard p {
+  color: #c7c7c7;
+}
+@media (prefers-reduced-motion: reduce) {
+  .primaryCard {
+    transition: none;
+  }
+}

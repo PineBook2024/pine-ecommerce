@@ -1,0 +1,130 @@
+name: book-marketplace-staging
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: books
+      POSTGRES_USER: books
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set staging database password}
+    volumes: ["staging-db:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U books -d books"]
+      interval: 5s
+      retries: 20
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["staging-cache:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+  api:
+    build: ../../backend/api
+    env_file: ["${STAGING_ENV_FILE:?Set external staging env file}"]
+    environment: &safe_environment
+      APP_ENV: staging
+      APP_DEBUG: "false"
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_URL: ""
+      DATABASE_URL: ""
+      DB_DATABASE: books
+      DB_USERNAME: books
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set staging database password}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      REDIS_URL: ""
+      REDIS_PASSWORD: ""
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      REDIS_QUEUE_RETRY_AFTER: "180"
+      MAIL_MAILER: log
+      PRIVATE_FILESYSTEM_DISK: local
+      FILESYSTEM_DISK: local
+      COMMERCE_SANDBOX_ENABLED: "false"
+      MARKETPLACE_SANDBOX_CHECKOUT: "false"
+      FINANCE_SANDBOX_ENABLED: "false"
+      PAYOUT_MODE: blocked
+      PAYOUT_KILL_SWITCH: "true"
+      POD_MODE: blocked
+      POD_MOCK_ENABLED: "false"
+      MEILI_ENABLED: "false"
+      CLAMAV_HOST: clamav
+      RELEASE_REVISION: ${RELEASE_REVISION:?Set reviewed source revision}
+    volumes: ["staging-private:/var/www/html/storage/app/private"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+  worker:
+    build: ../../backend/api
+    env_file: ["${STAGING_ENV_FILE:?Set external staging env file}"]
+    environment: *safe_environment
+    command:
+      [
+        "php",
+        "artisan",
+        "queue:work",
+        "--sleep=3",
+        "--tries=5",
+        "--timeout=120",
+        "--max-time=3600",
+      ]
+    restart: unless-stopped
+    volumes: ["staging-private:/var/www/html/storage/app/private"]
+    depends_on: [api]
+  scheduler:
+    build: ../../backend/api
+    env_file: ["${STAGING_ENV_FILE:?Set external staging env file}"]
+    environment: *safe_environment
+    command: ["php", "artisan", "schedule:work"]
+    restart: unless-stopped
+    volumes: ["staging-private:/var/www/html/storage/app/private"]
+    depends_on: [api]
+  clamav:
+    image: clamav/clamav:stable
+    volumes: ["staging-signatures:/var/lib/clamav"]
+  nginx:
+    image: nginx:stable-alpine
+    ports: ["127.0.0.1:3302:8080"]
+    volumes:
+      - ../nginx/api.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../../backend/api/public:/var/www/html/public:ro
+    depends_on: [api]
+  storefront:
+    build:
+      context: ../..
+      dockerfile: infrastructure/deployment/web.Dockerfile
+      args: { SITE: storefront }
+    env_file: ["${STAGING_ENV_FILE:?Set external staging env file}"]
+    environment:
+      {
+        SITE: storefront,
+        PORT: "3000",
+        API_URL: "http://nginx:8080/api/v1",
+        AUTH_ORIGIN: "${STOREFRONT_ORIGIN:?Set HTTPS storefront origin}",
+      }
+    ports: ["127.0.0.1:3300:3000"]
+    depends_on: [nginx]
+  dashboard:
+    build:
+      context: ../..
+      dockerfile: infrastructure/deployment/web.Dockerfile
+      args: { SITE: dashboard }
+    env_file: ["${STAGING_ENV_FILE:?Set external staging env file}"]
+    environment:
+      {
+        SITE: dashboard,
+        PORT: "3000",
+        API_URL: "http://nginx:8080/api/v1",
+        AUTH_ORIGIN: "${DASHBOARD_ORIGIN:?Set HTTPS dashboard origin}",
+      }
+    ports: ["127.0.0.1:3301:3000"]
+    depends_on: [nginx]
+volumes:
+  staging-db:
+  staging-cache:
+  staging-private:
+  staging-signatures:

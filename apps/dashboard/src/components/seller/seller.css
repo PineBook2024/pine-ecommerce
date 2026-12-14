@@ -1,0 +1,414 @@
+/* Author studio shares the administration design system and navigation behavior. */
+.seller-shell .seller-context-picker {
+  margin: 14px 0 18px;
+  border: 1px solid #dcebe4;
+  border-radius: 10px;
+  background: #ffffffd9;
+  font-size: 13px;
+}
+.seller-context-picker > summary {
+  padding: 10px 15px;
+  color: #005c53;
+  cursor: pointer;
+  font-weight: 600;
+}
+.seller-context-picker .panel {
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+}
+.seller-context-picker .panel h2 {
+  font-size: 16px;
+}
+.seller-context-picker button {
+  margin: 0 8px 8px 0;
+}
+.seller-shell .admin-main > .container {
+  max-width: none;
+  padding: 0;
+}
+.seller-shell .admin-main > .container h1 {
+  font-size: 32px;
+  font-weight: 700;
+  margin: 0 0 20px;
+}
+.seller-shell .admin-sidebar-promo {
+  background-image:
+    linear-gradient(0deg, #003f3855, #003f3815), url("/auth/study-nook.png");
+}
+.seller-shell .seller-hero {
+  background-image:
+    linear-gradient(90deg, #003f38eb 0%, #003f38c9 40%, #003f3815 75%),
+    url("/auth/study-nook.png");
+  background-position:
+    center,
+    center 62%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 25px 28px;
+  min-height: 175px;
+}
+.seller-hero-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #ddf2ec;
+}
+.seller-shell .seller-hero h1 {
+  font-size: 38px;
+  line-height: 1.2;
+  margin: 8px 0;
+}
+.seller-shell .seller-hero p {
+  font-size: 14px;
+  color: #e4f1ea;
+  margin: 0;
+}
+.seller-currency-form {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 10px;
+  border-radius: 10px;
+  background: #ffffffef;
+  flex-shrink: 0;
+}
+.seller-currency-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #005c53;
+  font-size: 11px;
+}
+.seller-currency-form select {
+  height: 32px;
+  padding: 4px 20px 4px 8px;
+  border: 1px solid #dcebe4;
+  border-radius: 6px;
+  font-size: 13px;
+  background: white;
+  color: #102d35;
+}
+.seller-currency-form button {
+  padding: 7px 12px;
+  font-size: 12px;
+  background: #137c6d;
+  min-height: 32px;
+}
+.seller-overview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 18px 0 12px;
+}
+.seller-shell .seller-overview-heading h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+.seller-overview-heading p {
+  font-size: 12px;
+  color: #647982;
+  margin: 3px 0;
+}
+.seller-overview-heading > .button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(90deg, #137c6d, #309687);
+  font-size: 13px;
+  padding: 11px 16px;
+}
+.seller-shell .admin-stat-value {
+  font-size: 23px;
+  overflow-wrap: anywhere;
+}
+.seller-shell .admin-stat-label {
+  font-size: 12px;
+}
+.seller-shell .admin-stat-note {
+  font-size: 11px;
+}
+.seller-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.seller-sales-panel {
+  grid-column: span 2;
+}
+.seller-guide-panel {
+  grid-column: span 3;
+}
+.seller-orders-panel {
+  grid-column: span 2;
+}
+.seller-overview-grid .admin-card {
+  min-width: 0;
+  overflow: hidden;
+}
+.seller-overview-grid .admin-card-heading {
+  margin-bottom: 10px;
+}
+.seller-overview-grid .admin-card-heading h2 {
+  font-family: Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+}
+.seller-overview-grid .admin-card-heading a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #137c6d;
+}
+.seller-period-note {
+  font-size: 12px;
+  color: #647982;
+  margin: 0 0 8px;
+}
+.seller-sales-chart svg {
+  display: block;
+  width: 100%;
+  max-height: 265px;
+}
+.seller-chart-legend {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: center;
+  font-size: 11px;
+  color: #647982;
+}
+.seller-chart-legend i {
+  width: 7px;
+  height: 7px;
+  background: #137c6d;
+  border-radius: 50%;
+}
+.seller-chart-legend span {
+  margin-left: 10px;
+}
+.seller-guide-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.seller-guide-items > a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f5faf7;
+}
+.seller-guide-items > a > svg {
+  flex-shrink: 0;
+  color: #137c6d;
+}
+.seller-guide-items h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.seller-guide-items p {
+  font-size: 12px;
+  color: #647982;
+  margin: 0;
+}
+.seller-overview .bh-table-card {
+  border-radius: 8px;
+  box-shadow: none;
+}
+.seller-overview .bh-table-toolbar {
+  padding: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.seller-overview .bh-table-toolbar h2 {
+  font-size: 13px;
+}
+.seller-overview .bh-table-pagination {
+  padding: 10px;
+  flex-wrap: wrap;
+  font-size: 10px;
+}
+.seller-overview .bh-data-table th,
+.seller-overview .bh-data-table td {
+  font-size: 12px;
+  padding: 10px;
+}
+.seller-overview .bh-table-search {
+  max-width: 200px;
+}
+.seller-shell .admin-workspace-content > section > h1,
+.seller-shell .admin-workspace-content > h1 {
+  font-size: 32px !important;
+}
+.seller-shell .admin-workspace-content .table-wrap {
+  border-radius: 12px;
+  overflow: auto;
+}
+.seller-shell .admin-workspace-content .table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.seller-shell .admin-workspace-content .table-wrap th {
+  background: #f0f8f5;
+  padding: 13px;
+  color: #315a53;
+  font-size: 12px;
+  text-align: left;
+}
+.seller-shell .admin-workspace-content .table-wrap td {
+  padding: 13px;
+  border-bottom: 1px solid #e5eee9;
+}
+.seller-shell .admin-workspace-content input[type="file"] {
+  height: auto;
+  min-height: 44px;
+  padding: 9px;
+}
+.seller-shell .admin-workspace-content .notice {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.seller-shell .admin-workspace-content .panel > h3 {
+  font-weight: 600;
+}
+@media (max-width: 1400px) {
+  .seller-overview .admin-stat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .seller-guide-items {
+    grid-template-columns: 1fr;
+  }
+  .seller-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .seller-sales-panel,
+  .seller-quick-panel,
+  .seller-books-panel,
+  .seller-orders-panel {
+    grid-column: span 1;
+  }
+  .seller-guide-panel {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 700px) {
+  .seller-overview-grid {
+    grid-template-columns: 1fr;
+  }
+  .seller-overview-grid > * {
+    grid-column: span 1;
+  }
+  .seller-shell .seller-hero {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 22px;
+  }
+  .seller-shell .seller-hero h1 {
+    font-size: 30px;
+  }
+  .seller-overview .admin-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .seller-overview-heading {
+    align-items: flex-start;
+  }
+  .seller-shell .admin-stat-value {
+    font-size: 20px;
+  }
+  .seller-guide-items > a {
+    padding: 10px;
+  }
+  .seller-overview .bh-table-search {
+    max-width: 100%;
+  }
+  .seller-shell .admin-workspace-content > section > h1 {
+    font-size: 26px !important;
+  }
+}
+.seller-shell .seller-overview .admin-stat {
+  height: auto;
+  min-height: 120px;
+  padding: 15px;
+}
+.seller-shell .seller-overview .admin-stat-note {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #647982;
+}
+.seller-shell .seller-overview .admin-stat-value {
+  font-size: 23px;
+  white-space: normal;
+}
+.seller-shell .seller-overview-heading h2 {
+  font:
+    700 18px/1.4 Arial,
+    sans-serif;
+}
+.seller-shell .admin-topbar {
+  justify-content: flex-start;
+}
+.seller-shell .admin-topbar-actions {
+  margin-left: auto;
+}
+.seller-shell .admin-workspace-content .grid .panel h2 {
+  font:
+    600 17px/1.4 Arial,
+    sans-serif;
+  color: #163f36;
+}
+.seller-shell .admin-workspace-content .grid .panel p {
+  font:
+    400 14px/1.6 Arial,
+    sans-serif;
+}
+.seller-shell .admin-workspace-content .grid .panel p:only-of-type {
+  font-size: 23px;
+  font-weight: 700;
+  color: #005c53;
+}
+.seller-shell .admin-workspace-content .grid {
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.seller-shell .seller-overview .admin-card {
+  padding: 16px;
+}
+.seller-shell .bh-setting-card > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #137c6d;
+  font-size: 13px;
+  font-weight: 600;
+}
+@media (min-width: 1450px) {
+  .seller-shell .seller-overview .admin-stat-grid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .seller-shell .seller-overview .admin-stat-value {
+    font-size: 22px;
+  }
+  .seller-shell .seller-overview .admin-stat-label {
+    font-size: 11px;
+    gap: 8px;
+  }
+}
+@media (max-width: 700px) {
+  .seller-shell .admin-workspace-content .grid {
+    grid-template-columns: 1fr;
+  }
+  .seller-shell .seller-overview .admin-stat-value {
+    font-size: 20px;
+  }
+}

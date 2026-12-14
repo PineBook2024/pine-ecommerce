@@ -1,0 +1,198 @@
+﻿.pine-books-menu {
+  position: static;
+}
+.pine-books-menu > summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  list-style: none;
+  cursor: pointer;
+  font:
+    500 15px Arial,
+    sans-serif;
+  color: #173a3d;
+  padding: 0;
+  border-radius: 4px;
+}
+.pine-books-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.pine-books-menu > summary svg {
+  transition: transform 0.2s;
+}
+.pine-books-menu[open] > summary {
+  color: #137c6d;
+}
+.pine-books-menu[open] > summary svg {
+  transform: rotate(180deg);
+}
+.pine-books-menu summary:focus-visible,
+.pine-books-mega a:focus-visible {
+  outline: 2px solid #137c6d;
+  outline-offset: 5px;
+}
+.pine-books-mega {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: #fff;
+  border-top: 1px solid #e5ebe5;
+  border-bottom: 1px solid #dce6dd;
+  box-shadow: 0 20px 35px #003f381a;
+  max-height: min(660px, calc(100dvh - 160px));
+  overflow-y: auto;
+  z-index: 50;
+  animation: pine-mega-enter 0.18s ease-out;
+}
+.pine-books-mega-inner {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 55px;
+  padding-top: 30px;
+  padding-bottom: 32px;
+}
+.pine-books-mega section {
+  min-width: 0;
+}
+.pine-books-mega h2 {
+  font:
+    600 15px/1.4 Arial,
+    sans-serif;
+  color: #102d35;
+  margin: 0 0 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e5ebe5;
+}
+.pine-shop-nav .pine-books-mega section a {
+  display: block;
+  white-space: normal;
+  padding: 7px 0;
+  color: #647982;
+  font:
+    14px/1.45 Arial,
+    sans-serif;
+  text-decoration: none;
+}
+.pine-shop-nav .pine-books-mega section a:hover {
+  color: #005c53;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pine-books-mega-bottom {
+  background: #f0f8f5;
+  border-top: 1px solid #e5ebe5;
+  padding: 15px 0;
+}
+.pine-books-mega-bottom > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: center;
+}
+.pine-books-mega-bottom span {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  font:
+    12px Arial,
+    sans-serif;
+  color: #647982;
+}
+.pine-shop-nav .pine-books-mega-bottom a {
+  font:
+    600 12px Arial,
+    sans-serif;
+  color: #005c53;
+}
+@keyframes pine-mega-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 1250px) {
+  .pine-books-menu > summary {
+    font-size: 12px;
+  }
+  .pine-books-mega-inner {
+    gap: 30px;
+  }
+}
+@media (max-width: 700px) {
+  .pine-books-menu {
+    grid-column: 1/-1;
+  }
+  .pine-books-menu > summary {
+    padding: 13px;
+    font-size: 13px;
+    justify-content: space-between;
+  }
+  .pine-books-mega {
+    position: static;
+    max-height: none;
+    box-shadow: none;
+    border-radius: 8px;
+    border: 1px solid #dce6dd;
+    margin-bottom: 8px;
+  }
+  .pine-books-mega-inner.pine-container {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 20px;
+    padding: 20px;
+  }
+  .pine-books-mega h2 {
+    font-size: 13px;
+    margin-bottom: 9px;
+    padding-bottom: 9px;
+  }
+  .pine-shop-nav .pine-books-mega section a {
+    padding: 7px 0;
+    font-size: 12px;
+  }
+  .pine-books-mega-bottom > div {
+    width: 100%;
+    padding: 0 18px;
+    display: block;
+  }
+  .pine-books-mega-bottom span {
+    display: none;
+  }
+  .pine-shop-nav .pine-books-mega-bottom a {
+    padding: 0;
+    justify-content: flex-start;
+  }
+}
+html[data-theme="dark"] .pine-books-mega {
+  background: #232323;
+  border-color: #4f4f4f;
+}
+html[data-theme="dark"] .pine-books-mega h2 {
+  color: #f6f6f6;
+  border-color: #4f4f4f;
+}
+html[data-theme="dark"] .pine-shop-nav .pine-books-mega section a {
+  color: #d0d0d0;
+}
+html[data-theme="dark"] .pine-books-mega-bottom {
+  background: #161616;
+  border-color: #4f4f4f;
+}
+html[data-theme="dark"] .pine-books-menu > summary {
+  color: #e7eee8;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pine-books-mega {
+    animation: none;
+  }
+  .pine-books-menu > summary svg {
+    transition: none;
+  }
+}
+@media(min-width:701px) { .pine-books-menu[open]::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 14px); height: 15px; } }

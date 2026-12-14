@@ -1,0 +1,610 @@
+﻿BOOK MARKETPLACE
+Codex-Ready Master Development Specification
+Multi-vendor book commerce  |  React Native + Expo  |  Next.js  |  Laravel  |  PostgreSQL
+Version 1.0  •  Prepared 15 October 2026  •  Status: implementation blueprint, not implemented
+How to use this document
+Attach this DOCX to Codex or paste the relevant section when starting a phase. Instruct Codex to inspect the repository, propose file changes and tests, implement one scoped milestone at a time, and report what actually passed. Do not ask Codex to generate the whole platform in one pass.
+Scope provenance: The source planning PDF specifies a USA/Canada hybrid first-party and third-party book marketplace, formats, POD-first fulfillment, secure digital downloads, marketplace payouts and web architecture. This document adds the subsequently chosen React Native + Expo shared Customer/Author app, implementation-level schemas, route contracts, QA gates and repo conventions. Proposed implementation details are recommendations, not decisions established by the original PDF.
+1. Confirmed product requirements
+Area
+Requirement
+Business
+First-party bookstore plus third-party author/publisher sellers; single customer-facing checkout.
+Markets
+United States and Canada; USD/CAD pricing, tax/shipping rules and seller eligibility.
+Catalog
+Books with independently priced EPUB, PDF, paperback, hardcover and downloadable audiobook editions.
+Physical fulfillment
+One approved print-on-demand provider for launch; provider suitability and API access to be verified.
+Digital fulfillment
+Secure purchased EPUB/PDF and audiobook downloads; no reader or streaming player required for MVP.
+Payments
+Marketplace-capable payment provider; automatic eligible payouts only after provider approval and financial flow validation.
+Mobile
+One React Native + Expo app; customers and approved authors switch role-specific dashboards.
+Web
+SEO-friendly customer storefront, author web portal and separate privileged super-admin experience.
+Operations
+Seller/book approval, orders, POD exceptions, refunds, finance, reporting, promotions, support and audit trails.
+2. Key decisions and explicit dependencies
+Design baseline: Laravel modular monolith + REST /api/v1; PostgreSQL; Redis queues; S3-compatible private object storage; Next.js for public SEO and dashboards; React Native + Expo for the same customer/author mobile app.
+Source PDF recommends Next.js/React and Laravel. Mobile was separately estimated in the source plan. The Expo app is a user-requested scope addition, so do not treat the original web-only schedule/budget as covering it.
+BLOCKER BEFORE LIVE CHECKOUT: Verify marketplace processor availability, US/Canada account onboarding, cross-border transfers, multi-seller settlement, refund/dispute liability, currency support and digital-content mobile platform rules.
+BLOCKER BEFORE POD: Verify one provider contract/API, print-ready specification, US/Canada shipping, pricing, SLAs, cancellation/replacement policy and seller rights.
+BLOCKER BEFORE DIGITAL LISTINGS: Confirm rights authorization by format and territory; ISBN alone is not proof of rights.
+Decide before implementation: operating legal entity/country, seller fee model, commission basis, print/shipping/tax cost allocation, payout hold/reserve policies, permitted mobile digital checkout, refund entitlements, tax collection responsibility.
+3. Final stack and architectural boundaries
+Layer
+Technology / rule
+Mobile
+Expo + React Native + TypeScript; Expo Router; TanStack Query server state; Zustand lightweight local state; React Native Reanimated; SecureStore for sensitive token storage.
+Website
+Next.js App Router, TypeScript, Tailwind CSS; server rendering/SEO for public books, authors, collections and categories.
+Dashboards
+Next.js App Router with /seller and /admin route namespaces, shadcn/ui, accessible tables/forms/charts.
+Backend
+Supported Laravel release; PHP/Composer; Sanctum; policies/authorization; domain services; OpenAPI contract.
+Database
+PostgreSQL; UTC timestamptz; numeric monetary amounts; enforced FK/unique/check constraints; immutable accounting entries.
+Infra
+Redis + Horizon or equivalent queue supervisor; S3 compatible object store; Meilisearch; image/CDN; observable managed cloud.
+Integrations
+Marketplace-capable payments; ONE approved POD integration; verified email; push notification provider; tax/shipping as needed.
+Deploy
+Separate dev/staging/production, CI, migration controls, secrets management, scheduled backups, monitoring and rollback plans.
+Architecture rules: Mobile/web never connect directly to PostgreSQL. Price, tax, shipping, discount and payout calculations remain server-side. The backend owns seller tenancy, permission checks, order transitions and ledger mutations. Native mobile checkout behavior must comply with applicable store policies.
+4. Monorepo folder architecture
+book-marketplace/
+  apps/
+    mobile/                 Expo + React Native (Customer + Seller)
+    storefront/             Next.js public e-commerce and customer account
+    dashboard/              Next.js /seller and /admin protected portals
+  backend/
+    api/                    Laravel modular monolith
+  packages/
+    api-contract/           OpenAPI source + generated types
+    api-client/             Shared TypeScript HTTP SDK
+    design-tokens/          Brand, typography, spacing (platform adapters)
+    validation/             Client validation; backend independently validates
+  infrastructure/
+    local/                  Docker Compose or local service configs
+    nginx/                  Proxy/routing
+    deployment/             Environments, backup and rollout documentation
+    monitoring/             Logs, tracing, alerting
+  docs/
+    decisions/              ADRs / unresolved design choices
+    flows/                  Customer, seller, POD, payment and refund state flows
+    schema/                 ERD, migrations index, data dictionary
+    api/                    Versioned OpenAPI and examples
+    compliance/             Rights, privacy, tax and platform-policy findings
+    qa/                     Acceptance cases and release checklist
+  .github/workflows/        CI, test and deployment workflows
+  pnpm-workspace.yaml
+  package.json
+  .gitignore
+  README.md
+Workspace conventions: pnpm for JavaScript/TypeScript packages, Composer for Laravel; do not mix shared dependencies into mobile native runtime unless Expo-compatible. Reuse API schemas/types but keep web and React Native components separate.
+5. Expo mobile app folder tree and screen map
+apps/mobile/
+  app/
+    _layout.tsx
+    index.tsx
+    (auth)/login.tsx, register.tsx, forgot-password.tsx, verify-email.tsx
+    (shop)/shop/_layout.tsx
+    (shop)/shop/index.tsx, search.tsx, cart.tsx, checkout.tsx
+    (shop)/shop/books/[id].tsx
+    (shop)/shop/orders/index.tsx, [id].tsx
+    (shop)/shop/library/index.tsx, [entitlementId].tsx
+    (shop)/shop/wishlist.tsx
+    (seller)/seller/_layout.tsx
+    (seller)/seller/dashboard.tsx
+    (seller)/seller/application.tsx, verification.tsx
+    (seller)/seller/books/index.tsx, create.tsx, [id]/edit.tsx
+    (seller)/seller/books/[id]/editions.tsx, pricing.tsx, files.tsx
+    (seller)/seller/orders/index.tsx, [id].tsx
+    (seller)/seller/earnings.tsx, payouts.tsx, analytics.tsx
+    (account)/account/profile.tsx, addresses.tsx, settings.tsx, switch-role.tsx
+  src/
+    components/ui/, components/books/, components/charts/, components/forms/
+    features/auth/, features/catalog/, features/cart/, features/checkout/
+    features/customer-orders/, features/digital-library/, features/wishlist/
+    features/seller-onboarding/, features/seller-books/, features/seller-pricing/
+    features/seller-orders/, features/seller-earnings/, features/seller-payouts/
+    features/notifications/, features/support/
+    services/api/, services/auth/, services/uploads/, services/notifications/
+    hooks/, providers/, store/, types/, constants/, theme/, utils/
+  assets/images/, assets/icons/, assets/fonts/, assets/animations/
+  tests/, e2e/
+  app.config.ts, eas.json, package.json, tsconfig.json, .env.example
+Expo Router note: Groups in parentheses are not URL segments. Use explicit /shop and /seller path prefixes to avoid collisions. Seller routes require role + approved seller state; the backend must independently validate every request. Avoid two active router roots (app/ vs src/app/).
+6. Next.js project trees
+apps/storefront/src/
+  app/layout.tsx, app/page.tsx
+  app/books/page.tsx, app/books/[slug]/page.tsx
+  app/categories/[slug]/page.tsx, app/authors/[slug]/page.tsx
+  app/publishers/[slug]/page.tsx, app/collections/[slug]/page.tsx
+  app/search/page.tsx, app/cart/page.tsx, app/checkout/page.tsx
+  app/account/orders/, app/account/library/, app/account/wishlist/
+  app/policies/, app/contact/
+  components/layout/, components/catalog/, components/checkout/
+  features/, lib/, styles/, hooks/
+
+apps/dashboard/src/
+  app/(auth)/login/page.tsx
+  app/(seller)/seller/layout.tsx
+  app/(seller)/seller/{dashboard,books,editions,pricing,orders,earnings,payouts,analytics,settings}/
+  app/(admin)/admin/layout.tsx
+  app/(admin)/admin/{dashboard,sellers,book-approvals,catalog,orders,payments,payouts}/
+  app/(admin)/admin/{commissions,pod-fulfillment,refunds,customers,cms,promotions}/
+  app/(admin)/admin/{reports,audit-logs,support,settings}/
+  components/ui/, components/tables/, components/charts/, components/forms/
+  features/seller/, features/admin/, lib/, hooks/, types/
+Public SEO: canonical pages, clean book/edition URLs, metadata, structured data, sitemap, accessible checkout, image optimization, search index rules. Dashboard routes must require server-side authorization, not only menu hiding.
+7. Laravel modular backend
+backend/api/
+  app/Modules/
+    Identity/, Customers/, Sellers/, Publishers/, Authors/
+    Catalog/, Editions/, Pricing/, Rights/, Search/
+    Cart/, Checkout/, Orders/, Payments/, Refunds/
+    Commissions/, Ledger/, Payouts/, DigitalDelivery/
+    PrintOnDemand/, Shipping/, Promotions/, CMS/
+    Reviews/, Notifications/, Support/, Reporting/, Audit/
+  app/Shared/{DTOs,Contracts,Exceptions,Integrations,ValueObjects}/
+  app/Http/{Middleware,Resources,Requests}/
+  app/Jobs/, app/Events/, app/Listeners/, app/Policies/
+  routes/api.php, routes/api-v1/{public,auth,customer,seller,admin,webhooks}.php
+  database/{migrations,factories,seeders}/
+  tests/{Unit,Feature,Integration,Security}/
+  config/, bootstrap/, storage/, composer.json, .env.example
+
+Each domain module (logical pattern):
+  Controllers/, Requests/, Resources/, Models/, Actions/, Services/
+  DTOs/, Policies/, Events/, Listeners/, Contracts/
+Folder names in app/Modules are custom and must be registered with proper Composer autoload / namespaces / service providers; do not create empty subfolders without use. Keep controllers thin, workflows transactional, services cohesive and integrations behind adapters.
+8. Database logical schema: tables and key fields
+8.1 Identity, sellers and rights
+Table
+Key columns / specification
+users
+id PK, name, email unique, password hash, phone nullable, email_verified_at, status, created_at/updated_at
+roles / permissions
+Use Spatie-compatible role, permission and role pivot structures; avoid redundant custom pivots.
+addresses
+id, user_id FK, type, recipient, country, region, city, postal_code, line1/line2
+sellers
+id, owner_user_id FK, display_name, seller_type, country, status, approved_at, suspended_at
+seller_members
+seller_id FK, user_id FK, role, unique(seller_id,user_id)
+seller_applications
+id, seller_id FK, submitted_at, review_status, reviewed_by FK, feedback
+seller_verifications
+id, seller_id FK, type, provider_reference, status; sensitive docs private
+seller_agreements
+id, seller_id FK, version, accepted_at, ip/audit reference
+seller_payment_accounts
+id, seller_id FK, provider, external_connected_account_id, onboarding_status
+rights_grants
+id, seller_listing_id FK, edition_id FK, territory, format_right, valid_from/until, evidence_key
+8.2 Titles, contributors, listings and edition pricing
+Table
+Key columns / specification
+books
+id, slug unique, title, subtitle, synopsis, language, publication metadata, status
+authors / publishers
+id, slug, public name, bio/profile attributes
+book_contributors
+book_id FK, contributor reference, contributor_role, sort_order
+categories / book_categories
+parent_id optional, unique slug, book_id/category_id association
+seller_listings
+id, seller_id FK, book_id FK, rights_holder reference, status, approved_at
+editions
+id, book_id FK, edition_format enum, ISBN nullable unique where applicable, print/digital specifications, status
+skus
+id, listing_id FK, edition_id FK, sku_code unique, fulfillment_method, active
+edition_files
+id, edition_id FK, format/file_role, private_storage_key, version, hash, scanning_status
+book_images
+id, book_id FK, storage_key, role, sort_order
+edition_prices
+id, sku_id FK, currency, amount NUMERIC(12,2), compare_at nullable, effective_from, active; unique active per sku/currency
+price_history
+id, sku_id FK, currency, previous_price, current_price, changed_by FK, changed_at
+book_submissions
+id, listing_id FK, submitted_at, decision, reviewer_id FK, notes
+pod_products
+id, sku_id FK, provider_id FK, external_product_id, print_specs_version, validation_status
+8.3 Commerce, payments and accounting
+Table
+Key columns / specification
+carts / cart_items
+cart owner or guest session, currency; SKU and quantity; server reprice at checkout
+wishlists / wishlist_items
+user-owned collections and book references
+checkout_sessions
+id, user_id nullable, provider_reference, totals_snapshot, currency, status, idempotency_key
+orders
+id, order_number unique, customer_id, currency, subtotal, taxes, shipping, discounts, total, status, payment_status
+order_items
+id, order_id FK, seller_id FK, sku_id FK, edition/seller snapshot, quantity, unit_price, taxes, discounts, item_total, fulfillment_status
+order_addresses
+order_id FK, type, immutable recipient/address snapshot
+order_status_history
+order_id FK, old/new status, actor_id nullable, created_at
+payments
+order_id FK, provider, payment_external_id unique, amount, currency, status
+payment_events
+provider, event_id unique per provider, event_type, signature_verification, processed_at
+refunds / refund_items
+payment/order references, reason, amount, currency, provider reference, status, line allocation
+commission_rules
+seller/format defaults and overrides, basis, rate/fixed, effective dates
+ledger_accounts
+account type, seller_id nullable, currency; constraints on ownership
+ledger_transactions
+reference unique key, event time, immutable, reversal_of nullable
+ledger_entries
+transaction_id, account_id, debit and credit NUMERIC, currency; balanced per transaction
+seller_balances
+seller_id/currency unique; pending, available, held; projections of ledger, not accounting source of truth
+payouts / payout_adjustments
+seller_id, provider external transfer/payout references, amount, currency, status, idempotency key
+reconciliations
+provider, period, variance amount, status, notes, audit trail
+8.4 Digital, POD, CMS and support
+Table
+Key columns / specification
+digital_entitlements
+customer_id FK, order_item_id unique, edition_id FK, status, granted/revoked_at
+download_events
+entitlement_id FK, performed_at, coarse device context, result
+pod_providers
+id, name, configuration reference, enabled flag
+pod_orders / pod_events
+order_item_id FK, provider_id FK, external ID unique, status, retry/idempotency and incoming event refs
+shipments / shipment_events
+order_item_id FK, tracking and carrier, timestamps and history
+banners / cms_pages
+title, slug, images/content, publish dates, status
+featured_collections / collection_books
+collections, sort order and catalog references
+coupons / coupon_redemptions
+rules, codes, eligibility, limits, redemptions
+reviews
+book_id FK, customer_id FK, stars, review, moderation_status
+notifications
+recipient user_id, channel, message/payload, read_at, delivery status
+support_tickets / support_messages
+owner, assigned operator, status, comments and attachments
+audit_events
+actor, action, target, before/after redacted metadata, timestamp, request_id
+Required database invariants: foreign keys, unique email/ISBN/SKU/transaction IDs, non-negative valid prices, foreign-key indexes, UTC timestamps, explicit currency codes, money stored as NUMERIC or integer minor units, transaction-level consistency. Add deletion restrictions for financial history and soft-delete only where appropriate.
+9. API contract inventory (versioned REST)
+9.1 Public / authentication
+Method
+Route
+Purpose / authorization
+GET
+/api/v1/books
+Published searchable catalog, cursor pagination, filters and stable sorting
+GET
+/api/v1/books/{slug}
+Public book details and contributor metadata
+GET
+/api/v1/books/{id}/editions
+Available editions and active currency prices
+GET
+/api/v1/categories
+Category tree
+GET
+/api/v1/authors/{slug}
+Public author page
+GET
+/api/v1/search
+Search indexed title/author/ISBN/keywords
+POST
+/api/v1/auth/register
+Email/password registration and throttling
+POST
+/api/v1/auth/login
+Login; mobile token or web session context
+POST
+/api/v1/auth/logout
+Invalidate current session/token
+GET
+/api/v1/auth/me
+User, permissions and seller approval state
+POST
+/api/v1/auth/forgot-password
+Reset initiation; rate limit
+POST
+/api/v1/auth/reset-password
+Token-based reset
+POST
+/api/v1/auth/verify-email
+Email verification flow
+9.2 Customer
+Method
+Route
+Purpose / authorization
+GET/POST
+/api/v1/cart, /api/v1/cart/items
+Read cart, add SKU
+PATCH/DELETE
+/api/v1/cart/items/{id}
+Quantity / removal
+POST
+/api/v1/checkout/quote
+Authoritative items/shipping/tax/discount quote
+POST
+/api/v1/checkout/sessions
+Idempotent checkout session creation
+GET
+/api/v1/orders
+Current customer orders
+GET
+/api/v1/orders/{id}
+Owner-scoped order detail
+GET
+/api/v1/library
+Digital entitlements
+POST
+/api/v1/library/{entitlementId}/download
+Short-lived signed access if active entitlement
+GET/POST
+/api/v1/wishlist, /api/v1/wishlist/items
+Customer wishlist
+POST
+/api/v1/orders/{id}/refund-requests
+Request allowed refund
+9.3 Seller
+Method
+Route
+Purpose / authorization
+POST/GET
+/api/v1/seller/applications
+Apply and read status
+GET
+/api/v1/seller/dashboard
+Approved seller-scoped metrics
+GET/POST
+/api/v1/seller/books
+Own listings, submit new title
+GET/PATCH
+/api/v1/seller/books/{id}
+Own listing only
+POST
+/api/v1/seller/books/{id}/submit
+Submit metadata, files and rights to moderation
+POST
+/api/v1/seller/editions
+Add edition to authorized listing
+PATCH
+/api/v1/seller/skus/{id}/prices
+Set per-currency authorized price, record history
+GET
+/api/v1/seller/orders
+Only own order items, safe customer fields
+GET
+/api/v1/seller/earnings
+Pending/available payouts derived from ledger
+GET
+/api/v1/seller/payouts
+Own payout history
+GET
+/api/v1/seller/analytics
+Own sales metrics
+POST
+/api/v1/seller/uploads/intents
+Private direct upload authorization
+9.4 Admin / callbacks
+Method
+Route
+Purpose / authorization
+GET
+/api/v1/admin/dashboard
+Admin KPIs with date/currency filters
+GET/POST
+/api/v1/admin/sellers, /api/v1/admin/sellers/{id}/approve
+Review/approve seller
+GET/POST
+/api/v1/admin/listings/pending, /api/v1/admin/listings/{id}/approve
+Catalog moderation
+GET
+/api/v1/admin/orders
+Admin order and POD exceptions
+GET
+/api/v1/admin/payments
+Payment management
+GET
+/api/v1/admin/payouts
+Transfer/payout oversight
+GET
+/api/v1/admin/reconciliations
+Finance ledger/provider reconciliation
+GET
+/api/v1/admin/audit-events
+Scoped immutable audit listing
+POST
+/api/v1/webhooks/payments/{provider}
+Verified payment/payout events; idempotent
+POST
+/api/v1/webhooks/pod/{provider}
+Verified POD production/shipping events; idempotent
+API standards: OpenAPI 3.x as contract source; JSON error envelope with machine code, user-safe message, field errors, request_id; pagination; sorting and filters; authorization policy per endpoint; server idempotency keys for purchase, job submission, refund and payout writes; audit financial changes. Generate TypeScript clients for mobile/web from stable OpenAPI, maintain Laravel contract tests.
+10. Role permissions and security
+Action
+Guest
+Customer
+Approved seller
+Moderator
+Finance admin
+Super admin
+Browse books
+Yes
+Yes
+Yes
+Yes
+Yes
+Yes
+Purchase / download owned
+No / No
+Yes
+Yes
+As customer only
+As customer only
+As customer only
+Edit own seller listing
+No
+No
+Own only
+No
+No
+Override with audit
+Change seller price
+No
+No
+Own only
+No
+No
+Override with audit
+Review seller/book
+No
+No
+No
+Yes
+No
+Yes
+Process finance payouts
+No
+No
+No
+No
+Role scoped
+Yes
+Manage CMS / rules
+No
+No
+No
+Limited
+No
+Yes
+Roles may co-exist on a user. A seller owner may also shop as a customer. Seller membership belongs to a seller organization rather than merely a global role.
+Privileged users: 2FA mandatory, least privilege, rate limits, audit events, session/device controls and re-authentication for sensitive actions.
+Signed URLs must expire and be bound to authorized download events; no public buckets for eBook/PDF/audiobook masters or print-ready source files.
+Protect all webhooks against forged signatures, replay and duplicates. Sanitize uploads, scan files, validate MIME/content and protect against path traversal.
+11. Essential end-to-end workflows
+A. Seller approval
+Register -> Apply -> profile and rights declaration -> payment provider onboarding -> admin review -> approved/returned/rejected -> enable seller routes. Reject and suspension states cannot publish or modify payouts.
+B. Book publication
+Seller creates title -> adds contributors and editions/SKUs -> uploads approved media and documents -> sets territories and prices -> metadata/rights/POD validation -> admin approval -> search index and web/mobile catalog publish.
+C. Price change
+Seller submits SKU/USD/CAD price -> backend checks ownership and floor/cost rules -> saves change and audit/history -> updates cached catalog and search -> website/mobile refresh -> checkout takes authoritative immutable price snapshot.
+D. Mixed checkout
+Quote all cart items -> compute shipping/tax/currency/discount by seller/item -> initiate payment -> verify provider callback -> create entitlements and POD jobs once -> allocate ledger -> customer sees unified order and seller sees own items.
+E. Digital fulfillment
+Paid valid item -> active entitlement -> user taps download -> backend checks current access -> returns short-lived private file URL -> log download -> refund/revocation follows agreed access policy.
+F. POD fulfillment
+Verified paid print item -> provider product validation -> idempotent external job -> production/shipping events -> tracking -> exceptions and replacements -> cost/invoice reconciliation.
+G. Payout and refund
+Record gross/tax/provider fee/POD costs/platform commission/seller payable to immutable ledger -> hold funds per policy -> eligible provider transfer -> provider reconciliation; refunds and disputes cause reversals.
+12. UI/UX feature inventory
+Surface
+Minimum screens / components
+Customer mobile
+Splash, register/login, discover, category/search/filters, title detail + edition selector, cart, checkout, account, addresses, order tracking, digital library, wishlist, notifications, support.
+Seller mobile
+Role switch, application/status, dashboard KPI, books listing/create/edit, cover/file uploads, edition setup, USD/CAD pricing, own orders, earnings, payout history, analytics, support.
+Public web
+Editorial bookstore homepage, searchable catalog, categories/collections, author/publisher pages, SEO-friendly book detail, cart/checkout, customer orders/library, legal/support pages.
+Seller web
+Responsive management dashboard, verification, book/edition pricing/upload, orders, sales, earnings, payout statements, notifications and support.
+Admin web
+KPI charts, seller approvals, listing moderation, order/POD exceptions, refunds, ledger, payouts, reconciliations, commission configuration, banners/CMS, coupons, support, audit, access control.
+Design system: indigo/navy, warm accent, white/neutral surfaces. Accessible contrast, keyboard support on web, responsive tables, sensible motion with reduced-motion preferences, skeletons, optimistic updates only for reversible changes, explicit pending approval states, accurate loading/error/empty screens.
+13. Required validation and non-functional standards
+Feature flags for nonapproved integrations; provider sandbox/test credentials only until live feasibility sign-off.
+Idempotency for payment callbacks, entitlement grants, POD dispatch, refunds, transfer/payout and ledger posting.
+Financial amount/currency invariants, tax and shipping edge cases, refund/chargeback and negative-balance tests.
+Permission tests: seller A must never access seller B listings, files, order items, ledgers or customer PII.
+Operational logs include correlation/request IDs but redact passwords, tokens, payment and private documents.
+Accessibility, mobile responsive layouts, SEO canonical pages and structured book/product data.
+Automated tests: Laravel Unit/Feature/Integration; web unit/component/e2e; Expo unit/integration and physical-device smoke tests.
+CI enforces formatting, linting, type checks, tests, security scan, migrations check and OpenAPI contract diff.
+Backups, restore drills, alerts for payment/POD failures, queue retry/dead letters, documentation and disaster recovery.
+US/Canada legal/tax/privacy/anti-spam review and Apple/Google digital goods checkout review before going live.
+14. Milestone delivery plan and acceptance gates
+Stage
+Scope
+Acceptance gate
+0 - Feasibility
+Confirm processor, payouts, POD, mobile checkout compliance and rights decisions; publish ADRs.
+No live payment/POD build enabled before written decision records.
+1 - Monorepo scaffold
+Create apps/mobile, apps/storefront, apps/dashboard and backend/api, workspace/docs, CI basics.
+All apps boot; mobile launches on USB Android device; web shells compile; API health endpoint returns success.
+2 - Identity / roles
+Sanctum authentication, account verification, role permissions, tenant-scoped seller membership, Expo role switch.
+Customer cannot enter seller APIs; approved seller switches dashboards; admin 2FA workflow specified.
+3 - Catalog and moderation
+Books, contributors, edition/SKU model, metadata/file uploads, submission and admin approvals.
+Unapproved books not publicly visible; only owner edits; valid published book appears on both clients.
+4 - Pricing sync
+USD/CAD SKU price editing, history, cache invalidation and checkout snapshot contract.
+Author edit reflects on mobile + website; old orders retain original price; concurrent updates safe.
+5 - Commerce
+Cart, quote, test checkout, mixed-seller order splitting, customer/seller order views.
+Mixed orders allocate items/sellers correctly; duplicate callbacks do not duplicate order effects.
+6 - Digital and POD
+Secure entitlements/downloads; one verified print provider; status/exception workflows.
+Unauthorized download blocked; POD submission retry cannot submit duplicate external job.
+7 - Finance
+Ledger, commission, holds, eligible payouts, refund and reconciliation.
+Balanced ledger and matched provider statements; negative-balance/refund test cases pass.
+8 - Admin/CMS/QA/launch
+CMS, promotion, analytics, full observability, security, backup, staged release.
+Release checklist signed, recovery verified, platform store policy compliance checked.
+Source planning estimate: web-oriented production MVP ~7-9 months with appropriately staffed team and provider approvals; adding mobile requires separate estimate. Do not interpret this as a guaranteed project timeline.
+15. Codex operating instructions (paste as initial task)
+YOU ARE IMPLEMENTING THE ATTACHED BOOK MARKETPLACE SPECIFICATION. Treat it as the product/build contract. Do not implement every feature in a single change set. First inspect repository contents and report any mismatch with the documented architecture. Propose ADRs for ambiguous payment, mobile digital checkout, seller pricing and POD decisions. Keep source requirements distinct from assumptions.
+For the requested milestone, first list proposed files, migrations, dependencies, interfaces, security implications, migrations/rollback plan and executable acceptance tests.
+Implement ONLY the milestone authorized by the user. Prefer framework conventions and maintain consistent names. Do not generate placeholders pretending to be working integrations.
+Create the OpenAPI contract and Laravel authorization tests before connecting new frontend workflows. Keep server calculations authoritative; do not trust client totals or roles.
+When modifying migrations, preserve existing data and use reversible safe migrations. Do not overwrite secrets or production environments.
+Run install/lint/typecheck/test/build commands that are available, and report exactly which passed/failed. Never claim mobile/device or provider checks passed without executing them.
+At the end, supply a concise implementation summary: files added/edited, commands run, tests/results, environment variables, unresolved blockers, and the next milestone.
+FIRST CODEX REQUEST: Implement Stage 1 ONLY: monorepo skeleton, Expo app scaffold with unique /shop and /seller route namespaces, Next.js storefront/dashboard shells, Laravel /api/v1 health endpoint, dev environment sample files, README and CI baseline. Do not implement payment/payout flows or fake merchant integrations. Wait for approval before Stage 2.
+16. Repository and environment checklist
+☐ Node.js LTS, pnpm, VS Code, Git installed and versioned
+☐ Android SDK/JDK/ADB configured for USB-connected Android phone
+☐ Expo development build strategy documented (Expo Go for early previews only)
+☐ PHP and Composer, PostgreSQL, Redis, Meilisearch and object storage set up for local/staging
+☐ Dedicated app identifiers, environments and base URLs planned
+☐ No .env secrets committed; use .env.example with named configuration keys
+☐ Database migration convention and seed data (including at least two seller accounts) defined
+☐ Third-party integration sandboxes and access/eligibility documented
+☐ OpenAPI generation and shared TypeScript client pipeline defined
+☐ CI with checks and staging deployment created
+17. Sources, assumptions and open decisions
+Primary source: “Indigo-Inspired Book Marketplace: Complete project scope, architecture, development roadmap and indicative budget”, 9-page PDF supplied by the user. The source describes USD/CAD US/Canada marketplace requirements, books/editions, onboarding, payments, digital downloads, POD, web technology, finance and budget. Follow-up user choice: React Native + Expo replaces the earlier Flutter mobile proposal; customer and author share the mobile app with role-based dashboards.
+Decision to resolve
+Current assumption / action
+Payment provider and merchant entity
+Unconfirmed; review eligibility before committing to Stripe Connect or alternatives.
+App-store digital checkout
+Unconfirmed; legal/platform-policy validation needed before iOS/Android commerce flows.
+One POD provider
+Lulu/Bookvault candidates from source; select only after verifying API and product eligibility.
+Commission basis and cost responsibility
+Specify calculation policy covering shipping, POD cost, tax, processor fees, disputes.
+USD/CAD price control
+SKU + currency prices; decide seller-defined prices versus conversion policies.
+Author/publisher team permissions
+Support seller membership, but fine-grained publisher staff powers require agreement.
+Refund entitlement policy
+Confirm access revocation and digital refunds by territory/product type.
+Hosting and production domains
+Choose after infrastructure and compliance review.
+Estimate and launch date
+Source estimates not inclusive of mobile; reassess after feasibility and designs.
+END OF MASTER SPECIFICATION

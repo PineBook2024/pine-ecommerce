@@ -1,0 +1,42 @@
+name: Reviewed staging deployment
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: marketplace-staging
+  cancel-in-progress: false
+jobs:
+  quality:
+    uses: ./.github/workflows/ci.yml
+  staging:
+    needs: quality
+    if: github.ref == 'refs/heads/main' && vars.STAGING_DEPLOY_ENABLED == 'true'
+    environment: staging
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate target configuration
+        env:
+          HOST: ${{ vars.STAGING_HOST }}
+          USER: ${{ vars.STAGING_USER }}
+          ROOT: ${{ vars.STAGING_ROOT }}
+          KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+          KEY: ${{ secrets.STAGING_SSH_KEY }}
+        run: |
+          test -n "$HOST" && test -n "$USER" && test -n "$KNOWN_HOSTS" && test -n "$KEY"
+          [[ "$HOST" =~ ^[A-Za-z0-9.-]+$ && "$USER" =~ ^[A-Za-z0-9_-]+$ && "$ROOT" =~ ^/[A-Za-z0-9/_-]+$ ]]
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+      - name: Deploy isolated staging revision
+        env:
+          HOST: ${{ vars.STAGING_HOST }}
+          USER: ${{ vars.STAGING_USER }}
+          ROOT: ${{ vars.STAGING_ROOT }}
+        run: |
+          git archive --format=tar.gz -o /tmp/release.tar.gz "$GITHUB_SHA"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes /tmp/release.tar.gz "$USER@$HOST:/tmp/books-$GITHUB_SHA.tar.gz"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$USER@$HOST" "mkdir -p '$ROOT/releases/$GITHUB_SHA' && tar -xzf '/tmp/books-$GITHUB_SHA.tar.gz' --no-same-owner -C '$ROOT/releases/$GITHUB_SHA' && cd '$ROOT/releases/$GITHUB_SHA' && DEPLOY_ENVIRONMENT=staging STAGING_ENV_FILE='$ROOT/staging.env' STAGING_BACKUP_DIR='$ROOT/backups' RELEASE_REVISION='$GITHUB_SHA' bash infrastructure/deployment/deploy-staging.sh"
