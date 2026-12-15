@@ -98,6 +98,9 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - name: Browser acceptance
         env:
+          COMMERCE_SANDBOX_ENABLED: "true"
+          COMMERCE_TAX_ADAPTER: test
+          COMMERCE_SHIPPING_ADAPTER: test
           TEST_STOREFRONT_URL: http://localhost:3000
           TEST_DASHBOARD_URL: http://localhost:3001
           TEST_MOBILE_URL: http://localhost:8082
@@ -123,7 +126,7 @@ jobs:
             tail -n 80 /tmp/books-api.log /tmp/books-storefront.log /tmp/books-dashboard.log /tmp/books-mobile.log
             exit 1
           fi
-          pnpm test:e2e --max-failures=3
+          pnpm test:e2e --max-failures=10
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

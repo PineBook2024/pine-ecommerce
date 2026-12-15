@@ -157,7 +157,7 @@ test("seller price changes wait for moderation before publication", async ({
   await page
     .getByRole("row")
     .filter({ hasText: "The Quiet Atlas" })
-    .getByRole("link", { name: "Open", exact: true })
+    .getByRole("link", { name: "Open details ↗", exact: true })
     .click();
   await page.getByText("Existing price tools", { exact: true }).click();
   await page.getByLabel("Price", { exact: true }).fill("13.40");
