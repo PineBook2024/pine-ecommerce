@@ -124,7 +124,7 @@ test("profile shows API identity and counts, account navigation and working dial
     .getByRole("button", { name: "Explore Fiction", exact: true })
     .click();
   await expect(page).toHaveURL(/\/shop\/search\?.*category=fiction/);
-  await page.goBack();
+  await page.goto(mobile + "/account");
   for (const [label, path] of [
     ["Personal Information", "/account/profile"],
     ["My Orders", "/account/orders"],
@@ -133,7 +133,7 @@ test("profile shows API identity and counts, account navigation and working dial
   ]) {
     await page.getByRole("button", { name: label, exact: true }).last().click();
     await expect(page).toHaveURL(new RegExp(path + "$"));
-    await page.goBack();
+    await page.goto(mobile + "/account");
   }
   expect(
     await page.evaluate(

@@ -13,11 +13,11 @@ test("Pine Book Publishing login and register use supplied assets and responsive
   await page.setViewportSize({ width: 1672, height: 941 });
   await page.goto(dashboard + "/login");
   await expect(
-    page.getByRole("heading", { name: "Sign In", exact: true }),
+    page.getByRole("heading", { name: "Sign in to your account", exact: true }),
   ).toBeVisible();
   await expect(page.locator("body > header")).toBeHidden();
   await expect(page.locator(".auth-story-photo")).toBeVisible();
-  await expect(page.locator(".auth-entry .auth-logo-crop img")).toBeVisible();
+  await expect(page.locator(".auth-story .auth-brand img")).toBeVisible();
   await expect
     .poll(() =>
       page
@@ -59,7 +59,7 @@ test("Pine Book Publishing login and register use supplied assets and responsive
   await expect(page).toHaveURL(/\/forgot-password$/);
   await page.goto(dashboard + "/register");
   await expect(
-    page.getByRole("heading", { name: "Create Account", exact: true }),
+    page.getByRole("heading", { name: "Create your account", exact: true }),
   ).toBeVisible();
   await page.screenshot({
     path: "test-results/pine-book-register-desktop.png",

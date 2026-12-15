@@ -1,8 +1,13 @@
 name: Quality and acceptance
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_call:
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -71,13 +76,18 @@ jobs:
       - run: pnpm test:mobile-session
       - run: pnpm test:operations-client
       - run: pnpm contract:check
+      - run: pnpm audit --prod --audit-level high
       - run: vendor/bin/pint --test
+        working-directory: backend/api
+      - run: composer audit
         working-directory: backend/api
       - run: php artisan test --compact
         working-directory: backend/api
       - run: php artisan migrate --no-interaction && php artisan migrate:rollback --no-interaction && php artisan migrate --no-interaction
         working-directory: backend/api
       - run: php artisan db:seed --class=DemoSeeder --no-interaction
+        working-directory: backend/api
+      - run: php artisan cache:clear --no-interaction
         working-directory: backend/api
       - name: Create isolated acceptance fixtures
         run: |
@@ -113,16 +123,14 @@ jobs:
             tail -n 80 /tmp/books-api.log /tmp/books-storefront.log /tmp/books-dashboard.log /tmp/books-mobile.log
             exit 1
           fi
-          pnpm test:e2e
-      - run: composer audit
-        working-directory: backend/api
-      - run: pnpm audit --prod --audit-level high
+          pnpm test:e2e --max-failures=3
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: acceptance-evidence
           path: |
             test-results/
+            backend/api/storage/logs/laravel.log
             /tmp/books-api.log
             /tmp/books-storefront.log
             /tmp/books-dashboard.log

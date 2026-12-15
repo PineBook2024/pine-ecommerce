@@ -62,7 +62,7 @@ test("Phase 6 library uses real buyer authorization and downloads an owned priva
     expect(await download.failure()).toBeNull();
     expect(download.suggestedFilename()).toMatch(/book/);
   }
-  await page.getByRole("link", { name: "Library", exact: true }).click();
+  await page.goto("/account/library");
   await expect(page.getByLabel("Find a book", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Download", exact: true }),

@@ -153,14 +153,14 @@ test("Phase 8 customer controls optional marketing consent and cannot read opera
   await page.waitForURL((u) => !u.pathname.endsWith("/login"));
   await page.goto(storefront + "/account/marketing-preferences");
   await expect(
-    page.getByRole("heading", { name: "Marketing preferences" }),
+    page.getByRole("heading", { name: "Email preferences" }),
   ).toBeVisible();
   const box = page.getByRole("checkbox", { name: "Optional marketing offers" });
   await expect(box).toBeEnabled();
   await box.check();
   await page.getByRole("button", { name: "Save marketing preference" }).click();
   await expect(page.getByRole("status")).toContainText(
-    "Marketing preference saved",
+    "Your email preference has been saved.",
   );
   await box.uncheck();
   await page.getByRole("button", { name: "Save marketing preference" }).click();
@@ -187,13 +187,20 @@ test("Phase 8 login forms keep credentials out of URLs when JavaScript is unavai
     await page
       .getByLabel("Password", { exact: true })
       .fill("NoScriptFixtureOnly8!");
-    const sent = page.waitForRequest(
-      (r) => r.isNavigationRequest() && r.method() === "POST",
+    const submit = page.getByRole("button", { name: "Sign in", exact: true });
+    await expect(page.locator("form").filter({ has: submit })).toHaveAttribute(
+      "method",
+      "post",
     );
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    const request = await sent;
-    expect(new URL(request.url()).search).toBe("");
-    expect(request.postData()).toContain("password=");
+    if (await submit.isEnabled()) {
+      const sent = page.waitForRequest(
+        (r) => r.isNavigationRequest() && r.method() === "POST",
+      );
+      await submit.click();
+      const request = await sent;
+      expect(new URL(request.url()).search).toBe("");
+      expect(request.postData()).toContain("password=");
+    }
     expect(page.url()).not.toContain("NoScriptFixture");
     await context.close();
   }

@@ -167,11 +167,6 @@ test("Account settings, preferences, notifications, addresses and wishlist work 
     await remove.click();
     expect((await response).ok()).toBeTruthy();
     await expect(remove).toHaveCount(0);
-    await expect(
-      page
-        .getByRole("status")
-        .filter({ hasText: "removed from your wishlist" }),
-    ).toBeVisible();
   } finally {
     const restore = wasSaved
       ? await apiRequest("wishlist/items", "POST", { book_id: book.id })

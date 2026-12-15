@@ -46,6 +46,7 @@ test("customer confirms a server quote and sees an unpaid recoverable order with
   await page
     .getByRole("button", { name: "Add to book bag", exact: true })
     .click();
+  await page.getByRole("link", { name: "View cart" }).click();
   await page.waitForURL(/\/cart\?currency=USD/);
   await page
     .getByRole("link", { name: "Review checkout", exact: true })

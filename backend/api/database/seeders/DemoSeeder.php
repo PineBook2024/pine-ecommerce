@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -24,7 +23,7 @@ class DemoSeeder extends Seeder
             $user->forceFill(['email_verified_at' => now()])->save();
             $user->assignRole($role);
             if ($role === 'super_admin' && env('DEMO_ADMIN_TOTP_SECRET')) {
-                $user->forceFill(['two_factor_secret' => Crypt::encryptString(env('DEMO_ADMIN_TOTP_SECRET')), 'two_factor_confirmed_at' => now()])->save();
+                $user->forceFill(['two_factor_secret' => env('DEMO_ADMIN_TOTP_SECRET'), 'two_factor_confirmed_at' => now()])->save();
             }
             if ($role === 'seller') {
                 if (DB::table('sellers')->where('owner_user_id', $user->id)->exists()) {

@@ -30,10 +30,9 @@ test("editorial homepage keeps reference sections, real catalog, search and rece
   await expect(
     page.locator("#new-this-week .pine-book-card").first(),
   ).toBeVisible();
-  await expect(page.locator(".pine-home-hero img")).toHaveJSProperty(
-    "complete",
-    true,
-  );
+  await expect(
+    page.locator(".pine-home-hero .is-current video"),
+  ).toHaveAttribute("src", "/brand/banner-video-1.mp4");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
