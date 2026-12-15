@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createHmac } from "node:crypto";
+import { execFileSync } from "node:child_process";
 const password =
   process.env.TEST_PASSWORD ??
   JSON.parse(readFileSync(".tools/e2e-credentials.json", "utf8")).password;
@@ -81,6 +82,10 @@ test("Phase 6 library uses real buyer authorization and downloads an owned priva
 test("Phase 6 seller readiness and MFA admin queues report production provider block", async ({
   page,
 }) => {
+  if (process.env.CI)
+    execFileSync("php", ["artisan", "cache:clear", "--no-interaction"], {
+      cwd: "backend/api",
+    });
   await page.goto(dashboard + "/login");
   await page
     .getByLabel("Email", { exact: true })

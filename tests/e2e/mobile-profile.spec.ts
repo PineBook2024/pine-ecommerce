@@ -40,7 +40,7 @@ async function signIn(page: Page) {
       },
     }),
   );
-  await page.route("**/api/v1/orders", (route) =>
+  await page.route(/\/api\/v1\/orders(?:\?.*)?$/, (route) =>
     route.fulfill({
       json: { data: [], meta: { total: 4, current_page: 1, last_page: 1 } },
     }),
