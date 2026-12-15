@@ -1,4 +1,4 @@
-﻿import { test, expect } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 const site = process.env.TEST_STOREFRONT_URL ?? "http://localhost:3240";
 test("editorial homepage keeps reference sections, real catalog, search and recently viewed functional", async ({
   page,
@@ -91,9 +91,7 @@ test("editorial homepage keeps reference sections, real catalog, search and rece
     await drawer.getByRole("link", { name: "View cart" }).click();
     await expect(page).toHaveURL(/\/cart\?/);
   } else {
-    await expect(
-      page.locator(".pine-toast-error").first(),
-    ).toBeVisible();
+    await expect(page.locator(".pine-toast-error").first()).toBeVisible();
     expect([401, 403, 409, 422, 503]).toContain(response.status());
   }
   expect(errors).toEqual([]);
@@ -144,7 +142,9 @@ test("homepage core content remains available without JavaScript and with reduce
   await expect(
     page.getByRole("link", { name: "Find Your Next Read", exact: true }),
   ).toBeVisible();
-  await expect(page.locator(".pine-slider-heading")).toContainText("Brighter Days");
+  await expect(page.locator(".pine-slider-heading")).toContainText(
+    "Brighter Days",
+  );
   await expect(
     page.locator("#new-this-week .pine-book-title").first(),
   ).toBeVisible();

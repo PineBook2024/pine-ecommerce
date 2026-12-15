@@ -1,4 +1,4 @@
-﻿import { test, expect } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 const site = process.env.TEST_STOREFRONT_URL ?? "http://localhost:3240";
 async function signIn(page: import("@playwright/test").Page) {
@@ -91,7 +91,9 @@ test("Orders, Profile and Library retain protected real-account flows in the new
   );
   await page.goto(site + "/account/library");
   expect((await library).ok()).toBeTruthy();
-  await expect(page.getByText("Loading your library", { exact: true })).toHaveCount(0);
+  await expect(
+    page.getByText("Loading your library", { exact: true }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("heading", {
       level: 1,
@@ -108,7 +110,9 @@ test("Orders, Profile and Library retain protected real-account flows in the new
   );
   await page.getByRole("button", { name: "Refresh access" }).click();
   expect((await refresh).ok()).toBeTruthy();
-  await expect(page.getByText("Loading your library", { exact: true })).toHaveCount(0);
+  await expect(
+    page.getByText("Loading your library", { exact: true }),
+  ).toHaveCount(0);
   await page.screenshot({
     path: "test-results/account-library-desktop.png",
     fullPage: true,
@@ -118,7 +122,9 @@ test("Orders, Profile and Library retain protected real-account flows in the new
     await page.goto(site + "/account/" + path);
     await expect(page.locator("main h1").first()).toBeVisible();
     if (path === "library") {
-      await expect(page.getByText("Loading your library", { exact: true })).toHaveCount(0);
+      await expect(
+        page.getByText("Loading your library", { exact: true }),
+      ).toHaveCount(0);
     }
     expect(
       await page.evaluate(

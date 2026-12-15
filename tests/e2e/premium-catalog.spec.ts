@@ -1,4 +1,4 @@
-﻿import { test, expect } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 const site = process.env.TEST_STOREFRONT_URL ?? "http://localhost:3240";
 test("premium catalog matches the shared card design, preserves filters, and handles guest wishlist", async ({
@@ -23,14 +23,19 @@ test("premium catalog matches the shared card design, preserves filters, and han
   );
   await page.getByRole("radio", { name: "Grid view", exact: true }).check();
   const card = await page.locator(".pine-book-card").first().boundingBox();
-  const heart = await page.locator(".pine-wishlist-heart").first().boundingBox();
+  const heart = await page
+    .locator(".pine-wishlist-heart")
+    .first()
+    .boundingBox();
   expect(heart!.y - card!.y).toBeLessThan(15);
   expect(card!.x + card!.width - heart!.x - heart!.width).toBeLessThan(15);
   await page.locator(".pine-wishlist-heart").first().click();
   await expect(
     page.locator(".pine-toast").filter({ hasText: "Sign in to save" }),
   ).toBeVisible();
-  await expect(page.locator(".pine-book-card .pine-wishlist-message")).toHaveCount(0);
+  await expect(
+    page.locator(".pine-book-card .pine-wishlist-message"),
+  ).toHaveCount(0);
   const bounds = await page.locator(".pine-toast").first().boundingBox();
   expect(bounds!.y).toBeLessThan(40);
   expect(bounds!.x + bounds!.width).toBeGreaterThan(1100);
@@ -74,7 +79,11 @@ test("wishlist hearts save and remove real account favorites across listings and
   }
   await heart.click();
   await expect(heart).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".pine-toast").filter({ hasText: "Notes from the Wild saved to your wishlist." })).toBeVisible();
+  await expect(
+    page
+      .locator(".pine-toast")
+      .filter({ hasText: "Notes from the Wild saved to your wishlist." }),
+  ).toBeVisible();
   await page.reload();
   await expect(heart).toHaveAttribute("aria-pressed", "true");
   await page.goto(site + "/account/wishlist");

@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { api, identity } from "@/lib/session";
 import { records, type SalesReport } from "@books/api-client";
 import { Records } from "@/components/records";
@@ -185,14 +185,12 @@ export async function SellerOverview({
             </Link>
           </div>
           <Records
-            value={bookRows
-              .slice(0, 5)
-              .map((r) => ({
-                id: r.id,
-                title: r.title,
-                status: r.status,
-                submitted_at: r.submitted_at,
-              }))}
+            value={bookRows.slice(0, 5).map((r) => ({
+              id: r.id,
+              title: r.title,
+              status: r.status,
+              submitted_at: r.submitted_at,
+            }))}
             linkPrefix="/seller/books/"
           />
         </section>

@@ -42,7 +42,10 @@ export default async function Books({
           Get lost in a good book. Discover independent voices, fresh
           perspectives, and stories that stay with you long after the last page.
         </p>
-        <AnimateLink href="#bookshop-results" className="pine-button pine-button-gold">
+        <AnimateLink
+          href="#bookshop-results"
+          className="pine-button pine-button-gold"
+        >
           Explore Books <ShopIcon name="arrow" size={16} />
         </AnimateLink>
       </section>
