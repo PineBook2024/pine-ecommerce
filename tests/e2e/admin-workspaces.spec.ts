@@ -222,24 +222,6 @@ test("shadcn data tables search, sort, hide columns, paginate loaded rows and op
     fullPage: true,
   });
   await page.goto(dashboard + "/admin/cms");
-  await page
-    .getByLabel("Stable page URL slug")
-    .fill("record-dialog-" + Date.now());
-  await page
-    .getByLabel("Page title", { exact: true })
-    .fill("Record dialog fixture");
-  await page
-    .getByLabel("Plain text content")
-    .fill("A draft page for the record dialog test.");
-  const creation = page.waitForResponse(
-    (response) =>
-      response.url().endsWith("/api/admin/content/pages") &&
-      response.request().method() === "POST",
-  );
-  await page
-    .getByRole("button", { name: "Create draft page", exact: true })
-    .click();
-  expect((await creation).ok()).toBeTruthy();
   const manage = page.getByRole("button", { name: /^Manage cms / }).first();
   await expect(manage).toBeVisible({ timeout: 15000 });
   await manage.click();

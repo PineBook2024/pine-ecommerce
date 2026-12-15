@@ -1,21 +1,20 @@
 import Link from "next/link";
-import { api } from "@/lib/session";
-export async function HomeHighlights() {
-  let content: {
-    campaigns?: { id: number; headline: string; body: string; href: string }[];
-    banners: { id: number; title: string; href: string }[];
-    collections: {
-      id: number;
-      slug: string;
-      title: string;
-      description: string | null;
-    }[];
-  };
-  try {
-    content = (await api<{ data: typeof content }>("home")).data;
-  } catch {
-    return null;
-  }
+export type HomeHighlightsContent = {
+  campaigns?: { id: number; headline: string; body: string; href: string }[];
+  banners: { id: number; title: string; href: string }[];
+  collections: {
+    id: number;
+    slug: string;
+    title: string;
+    description: string | null;
+  }[];
+};
+export function HomeHighlights({
+  content,
+}: {
+  content: HomeHighlightsContent | null;
+}) {
+  if (!content) return null;
   if (
     !content.banners.length &&
     !content.collections.length &&

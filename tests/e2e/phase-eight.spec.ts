@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createHmac } from "node:crypto";
+import { execFileSync } from "node:child_process";
 const password =
   process.env.TEST_PASSWORD ??
   JSON.parse(readFileSync(".tools/e2e-credentials.json", "utf8")).password;
@@ -27,6 +28,10 @@ test("Phase 8 campaign publication, verified platform report export and monitori
   page,
 }) => {
   test.setTimeout(90000);
+  if (process.env.CI)
+    execFileSync("php", ["artisan", "cache:clear", "--no-interaction"], {
+      cwd: "backend/api",
+    });
   await page.goto(dashboard + "/login");
   await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
   await page.getByLabel("Password", { exact: true }).fill(password);

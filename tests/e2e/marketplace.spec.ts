@@ -174,7 +174,9 @@ test("seller price changes wait for moderation before publication", async ({
     (process.env.TEST_STOREFRONT_URL ?? "http://localhost:3000") +
       "/books/the-quiet-atlas",
   );
-  await expect(page.getByRole("combobox")).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Display price" }),
+  ).toBeVisible();
   // Publication is covered by the Phase 4 approval/synchronization acceptance test.
 });
 function totp(secret: string) {

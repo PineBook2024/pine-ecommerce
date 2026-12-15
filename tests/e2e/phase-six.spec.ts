@@ -112,7 +112,7 @@ test("Phase 6 seller readiness and MFA admin queues report production provider b
   ]) {
     await page.goto(dashboard + "/admin/" + route);
     await expect(
-      page.getByRole("heading", { name: heading, exact: true }),
+      page.getByRole("heading", { name: heading, exact: true, level: 1 }),
     ).toBeVisible();
     await expect(
       page.getByText(/Production POD integration is blocked/),

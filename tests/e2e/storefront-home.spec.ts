@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 const site = process.env.TEST_STOREFRONT_URL ?? "http://localhost:3240";
 test("editorial homepage keeps reference sections, real catalog, search and recently viewed functional", async ({
   page,
@@ -132,6 +133,10 @@ test("mobile navigation and newsletter use real account consent without false su
 test("homepage core content remains available without JavaScript and with reduced motion", async ({
   browser,
 }) => {
+  if (process.env.CI)
+    execFileSync("php", ["artisan", "cache:clear", "--no-interaction"], {
+      cwd: "backend/api",
+    });
   const context = await browser.newContext({
     javaScriptEnabled: false,
     viewport: { width: 1440, height: 1000 },

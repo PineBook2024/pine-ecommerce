@@ -59,5 +59,6 @@ class DemoSeeder extends Seeder
         foreach (DB::table('books')->where('slug', 'the-quiet-atlas')->get() as $book) {
             DB::table('book_categories')->insertOrIgnore(['book_id' => $book->id, 'category_id' => $category]);
         }
+        DB::table('cms_pages')->insertOrIgnore(['slug' => 'demo-record-dialog', 'title' => 'Record dialog fixture', 'content' => 'A draft page for browser acceptance testing.', 'status' => 'draft', 'created_at' => now(), 'updated_at' => now()]);
     }
 }
