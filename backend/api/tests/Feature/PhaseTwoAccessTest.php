@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
@@ -176,6 +177,7 @@ class PhaseTwoAccessTest extends TestCase
 
     public function test_signed_verification_callback_rejects_tampering_and_expiry(): void
     {
+        $this->withoutMiddleware(ThrottleRequests::class);
         $user = User::factory()->unverified()->create();
         $url = URL::temporarySignedRoute('verification.callback', now()->addMinutes(60), ['id' => $user->id, 'hash' => sha1($user->email)]);
         $this->get($url.'x')->assertForbidden();
