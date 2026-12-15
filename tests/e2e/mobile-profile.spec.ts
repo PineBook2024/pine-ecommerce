@@ -53,7 +53,7 @@ async function signIn(page: Page) {
   await page.route("**/api/v1/wishlist", (route) =>
     route.fulfill({ json: { data: [{ id: 1 }, { id: 2 }] } }),
   );
-  await page.route("**/api/v1/notifications", (route) =>
+  await page.route(/\/api\/v1\/notifications(?:\?.*)?$/, (route) =>
     route.fulfill({
       json: {
         data: {
