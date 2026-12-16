@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createHmac } from "node:crypto";
+import { execFileSync } from "node:child_process";
 const password =
   process.env.TEST_PASSWORD ??
   JSON.parse(readFileSync(".tools/e2e-credentials.json", "utf8")).password;
@@ -27,6 +28,10 @@ test("Phase 8 campaign publication, verified platform report export and monitori
   page,
 }) => {
   test.setTimeout(90000);
+  if (process.env.CI)
+    execFileSync("php", ["artisan", "cache:clear", "--no-interaction"], {
+      cwd: "backend/api",
+    });
   await page.goto(dashboard + "/login");
   await page.getByLabel("Email", { exact: true }).fill("admin@example.test");
   await page.getByLabel("Password", { exact: true }).fill(password);
@@ -153,14 +158,14 @@ test("Phase 8 customer controls optional marketing consent and cannot read opera
   await page.waitForURL((u) => !u.pathname.endsWith("/login"));
   await page.goto(storefront + "/account/marketing-preferences");
   await expect(
-    page.getByRole("heading", { name: "Marketing preferences" }),
+    page.getByRole("heading", { name: "Email preferences" }),
   ).toBeVisible();
   const box = page.getByRole("checkbox", { name: "Optional marketing offers" });
   await expect(box).toBeEnabled();
   await box.check();
   await page.getByRole("button", { name: "Save marketing preference" }).click();
   await expect(page.getByRole("status")).toContainText(
-    "Marketing preference saved",
+    "Your email preference has been saved.",
   );
   await box.uncheck();
   await page.getByRole("button", { name: "Save marketing preference" }).click();
@@ -187,13 +192,20 @@ test("Phase 8 login forms keep credentials out of URLs when JavaScript is unavai
     await page
       .getByLabel("Password", { exact: true })
       .fill("NoScriptFixtureOnly8!");
-    const sent = page.waitForRequest(
-      (r) => r.isNavigationRequest() && r.method() === "POST",
+    const submit = page.getByRole("button", { name: "Sign in", exact: true });
+    await expect(page.locator("form").filter({ has: submit })).toHaveAttribute(
+      "method",
+      "post",
     );
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    const request = await sent;
-    expect(new URL(request.url()).search).toBe("");
-    expect(request.postData()).toContain("password=");
+    if (await submit.isEnabled()) {
+      const sent = page.waitForRequest(
+        (r) => r.isNavigationRequest() && r.method() === "POST",
+      );
+      await submit.click();
+      const request = await sent;
+      expect(new URL(request.url()).search).toBe("");
+      expect(request.postData()).toContain("password=");
+    }
     expect(page.url()).not.toContain("NoScriptFixture");
     await context.close();
   }

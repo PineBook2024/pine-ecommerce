@@ -1,4 +1,5 @@
-﻿import { test, expect } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 const site = process.env.TEST_STOREFRONT_URL ?? "http://localhost:3240";
 test("editorial homepage keeps reference sections, real catalog, search and recently viewed functional", async ({
   page,
@@ -30,10 +31,9 @@ test("editorial homepage keeps reference sections, real catalog, search and rece
   await expect(
     page.locator("#new-this-week .pine-book-card").first(),
   ).toBeVisible();
-  await expect(page.locator(".pine-home-hero img")).toHaveJSProperty(
-    "complete",
-    true,
-  );
+  await expect(
+    page.locator(".pine-home-hero .is-current video"),
+  ).toHaveAttribute("src", "/brand/banner-video-1.mp4");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -91,9 +91,7 @@ test("editorial homepage keeps reference sections, real catalog, search and rece
     await drawer.getByRole("link", { name: "View cart" }).click();
     await expect(page).toHaveURL(/\/cart\?/);
   } else {
-    await expect(
-      page.locator(".pine-toast-error").first(),
-    ).toBeVisible();
+    await expect(page.locator(".pine-toast-error").first()).toBeVisible();
     expect([401, 403, 409, 422, 503]).toContain(response.status());
   }
   expect(errors).toEqual([]);
@@ -135,6 +133,10 @@ test("mobile navigation and newsletter use real account consent without false su
 test("homepage core content remains available without JavaScript and with reduced motion", async ({
   browser,
 }) => {
+  if (process.env.CI)
+    execFileSync("php", ["artisan", "cache:clear", "--no-interaction"], {
+      cwd: "backend/api",
+    });
   const context = await browser.newContext({
     javaScriptEnabled: false,
     viewport: { width: 1440, height: 1000 },
@@ -144,7 +146,9 @@ test("homepage core content remains available without JavaScript and with reduce
   await expect(
     page.getByRole("link", { name: "Find Your Next Read", exact: true }),
   ).toBeVisible();
-  await expect(page.locator(".pine-slider-heading")).toContainText("Brighter Days");
+  await expect(page.locator(".pine-slider-heading")).toContainText(
+    "Brighter Days",
+  );
   await expect(
     page.locator("#new-this-week .pine-book-title").first(),
   ).toBeVisible();

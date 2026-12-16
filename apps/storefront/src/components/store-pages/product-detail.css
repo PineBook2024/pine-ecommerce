@@ -1,4 +1,4 @@
-﻿.pine-detail-page {
+.pine-detail-page {
   padding-top: 14px;
   padding-bottom: 0;
   background: #fff;
@@ -98,8 +98,8 @@
   top: 9.2%;
 }
 
-.pine-gallery-book>.pine-reference-cover,
-.pine-gallery-book>img {
+.pine-gallery-book > .pine-reference-cover,
+.pine-gallery-book > img {
   width: 100%;
   height: 100%;
   object-fit: fill;
@@ -130,7 +130,7 @@
   font-size: 12px;
 }
 
-.pine-gallery-stage>button {
+.pine-gallery-stage > button {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
@@ -235,7 +235,7 @@
   color: #647982;
 }
 
-.pine-detail-rating>span {
+.pine-detail-rating > span {
   display: flex;
   color: #f3ad46;
 }
@@ -254,7 +254,7 @@
   margin: 10px 0 15px;
 }
 
-.pine-detail-benefits>span {
+.pine-detail-benefits > span {
   display: flex;
   gap: 10px;
   align-items: center;
@@ -312,7 +312,7 @@
   color: #102d35;
 }
 
-.pine-format-picker>div {
+.pine-format-picker > div {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 9px;
@@ -391,7 +391,7 @@
   color: #647982;
 }
 
-.pine-delivery-option>svg {
+.pine-delivery-option > svg {
   flex-shrink: 0;
   margin-top: 3px;
 }
@@ -490,7 +490,7 @@
   background: transparent;
 }
 
-.pine-selected-price section>p {
+.pine-selected-price section > p {
   margin: 0 0 6px;
   font-size: 15px;
   color: #005c53;
@@ -502,7 +502,8 @@
   font-size: 11px;
 }
 
-:is(.pine-price-disclosure[open], .pine-price-disclosure[data-state="open"])>small {
+:is(.pine-price-disclosure[open], .pine-price-disclosure[data-state="open"])
+  > small {
   display: block;
   font-size: 10px;
   margin: 10px 0;
@@ -545,7 +546,7 @@
   color: #003f38;
 }
 
-.pine-purchase-note>svg {
+.pine-purchase-note > svg {
   color: #b88b30;
   flex-shrink: 0;
 }
@@ -567,7 +568,7 @@
   border-top: 1px solid #e4e7dd;
 }
 
-.pine-purchase-trust>span {
+.pine-purchase-trust > span {
   display: flex;
   gap: 9px;
   color: #005c53;
@@ -621,7 +622,7 @@
   margin: 9px 0 15px;
 }
 
-.pine-detail-about-copy>p {
+.pine-detail-about-copy > p {
   font:
     14px/1.4 Georgia,
     serif;
@@ -638,12 +639,12 @@
   border-top: 1px solid #d7dfcd;
 }
 
-.pine-detail-page .pine-book-facts>div {
+.pine-detail-page .pine-book-facts > div {
   border-right: 1px solid #d7dfcd;
   padding: 0 8px 0 0;
 }
 
-.pine-detail-page .pine-book-facts>div:last-child {
+.pine-detail-page .pine-book-facts > div:last-child {
   border: 0;
 }
 
@@ -699,7 +700,7 @@
   margin: 0 0 10px;
 }
 
-.pine-review-summary>p {
+.pine-review-summary > p {
   font:
     10px/1.5 Arial,
     sans-serif;
@@ -736,7 +737,7 @@
   gap: 12px;
 }
 
-.pine-reader-cards>article {
+.pine-reader-cards > article {
   border: 1px solid #e8e9e3;
   border-radius: 7px;
   box-shadow: 0 3px 8px #003f3806;
@@ -771,7 +772,7 @@
   color: #647982;
 }
 
-.pine-reader-cards article>span {
+.pine-reader-cards article > span {
   color: #005c53;
   font-size: 10px;
 }
@@ -791,7 +792,7 @@
   color: #005c53;
 }
 
-.pine-review-disclosure>summary {
+.pine-review-disclosure > summary {
   cursor: pointer;
 }
 
@@ -804,7 +805,7 @@
   padding: 10px 0 25px;
 }
 
-.pine-related-books>div:first-child {
+.pine-related-books > div:first-child {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -817,7 +818,7 @@
   margin: 0;
 }
 
-.pine-related-books>div>a {
+.pine-related-books > div > a {
   font-size: 10px;
   display: flex;
   gap: 10px;
@@ -1132,7 +1133,7 @@ html[data-theme="dark"] .pine-detail-page .pine-book-facts dd {
   padding: 20px;
 }
 
-.pine-gallery-stage>button {
+.pine-gallery-stage > button {
   display: grid;
   place-items: center;
   width: 42px;
@@ -1144,7 +1145,7 @@ html[data-theme="dark"] .pine-detail-page .pine-book-facts dd {
     box-shadow 0.2s;
 }
 
-.pine-gallery-stage>button:hover {
+.pine-gallery-stage > button:hover {
   background: #ddf2ec;
   box-shadow: 0 4px 15px #003f3840;
 }
@@ -1157,7 +1158,7 @@ html[data-theme="dark"] .pine-detail-page .pine-book-facts dd {
   transform: rotate(-90deg);
 }
 
-.pine-gallery-stage>button:focus-visible,
+.pine-gallery-stage > button:focus-visible,
 .pine-gallery-thumbnails button:focus-visible {
   outline: 3px solid #137c6d;
   outline-offset: 3px;
@@ -1208,12 +1209,13 @@ html[data-theme="dark"] .pine-detail-page .pine-book-facts dd {
   margin: 0 0 18px;
 }
 
-.pine-selected-price section>p {
+.pine-selected-price section > p {
   font-size: 25px;
   margin-bottom: 10px;
 }
 
-.pine-selected-price :is(.pine-price-disclosure[open], .pine-price-disclosure[data-state="open"]) {
+.pine-selected-price
+  :is(.pine-price-disclosure[open], .pine-price-disclosure[data-state="open"]) {
   padding: 14px;
   margin-top: 12px;
   border: 1px solid #dce4d6;
@@ -1221,7 +1223,7 @@ html[data-theme="dark"] .pine-detail-page .pine-book-facts dd {
   background: #fff;
 }
 
-.pine-selected-price .pine-price-disclosure>small {
+.pine-selected-price .pine-price-disclosure > small {
   color: #7b8d84;
   overflow-wrap: anywhere;
   line-height: 1.5;
@@ -1280,7 +1282,7 @@ html[data-theme="dark"] .pine-detail-page .pine-book-facts dd {
   cursor: wait;
 }
 
-.pine-selected-price section>[role="status"] {
+.pine-selected-price section > [role="status"] {
   padding: 10px 12px;
   background: #eaf3e8;
   border-radius: 6px;
@@ -1366,7 +1368,7 @@ html[data-theme="dark"] .pine-detail-page .pine-book-facts dd {
     font-size: 16px;
   }
 
-  .pine-gallery-stage>button {
+  .pine-gallery-stage > button {
     width: 36px;
     height: 36px;
   }
@@ -1378,7 +1380,9 @@ html[data-theme="dark"] .pine-detail-page .pine-book-facts dd {
   }
 }
 
-html[data-theme="dark"] .pine-selected-price :is(.pine-price-disclosure[open], .pine-price-disclosure[data-state="open"]) {
+html[data-theme="dark"]
+  .pine-selected-price
+  :is(.pine-price-disclosure[open], .pine-price-disclosure[data-state="open"]) {
   background: #1f1f1f;
   border-color: #5a5a5a;
 }
@@ -1452,7 +1456,7 @@ html:has(.pine-review-modal[open]) {
   margin: 0 0 12px;
 }
 
-.pine-review-modal .panel>p {
+.pine-review-modal .panel > p {
   font:
     13px/1.6 Arial,
     sans-serif;
@@ -1490,7 +1494,7 @@ html:has(.pine-review-modal[open]) {
   resize: vertical;
 }
 
-.pine-review-modal .form>button {
+.pine-review-modal .form > button {
   min-height: 44px;
   border: 0;
   border-radius: 7px;

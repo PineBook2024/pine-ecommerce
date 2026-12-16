@@ -199,7 +199,7 @@ test("library uses purchased editions, format tabs, search, pagination and prote
   await page.getByRole("tab", { name: "All Books", exact: true }).click();
   await page.getByRole("button", { name: "Load more books" }).click();
   await expect(
-    page.getByText("Beyond the Blue Hour", { exact: true }),
+    page.getByRole("heading", { name: "Beyond the Blue Hour", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", {

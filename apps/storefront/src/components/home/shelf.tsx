@@ -46,7 +46,10 @@ export function Shelf({
             <ShopIcon name="arrow" size={15} />
           </AnimateLink>
           {secondary && (
-            <AnimateLink href={href} className="pine-button pine-button-outline">
+            <AnimateLink
+              href={href}
+              className="pine-button pine-button-outline"
+            >
               {secondary}
             </AnimateLink>
           )}

@@ -9,6 +9,10 @@ import { AnimatedHeading, Reveal } from "@/components/home/animation";
 import { RecentlyViewed } from "@/components/home/recently-viewed";
 import { LandingExperience } from "@/components/home/experience";
 import { HeroSlider } from "@/components/home/hero-slider";
+import {
+  HomeHighlights,
+  type HomeHighlightsContent,
+} from "@/components/home-highlights";
 const categories = [
   ["Books", "Stories to get lost in", "book", "/books"],
   ["Bestsellers", "Your next favorite read", "star", "/#bestsellers"],
@@ -22,21 +26,13 @@ export default async function Home() {
   const results = await Promise.allSettled([
     api<{ data: Book[] }>("books?limit=48&sort=newest"),
     api<{ data: Book[] }>("books?category=children&limit=8"),
-    api<{
-      data: {
-        collections: {
-          id: number;
-          slug: string;
-          title: string;
-          description: string | null;
-        }[];
-      };
-    }>("home"),
+    api<{ data: HomeHighlightsContent }>("home"),
   ]);
   const books = results[0].status === "fulfilled" ? results[0].value.data : [];
   const kids = results[1].status === "fulfilled" ? results[1].value.data : [];
-  const collections =
-    results[2].status === "fulfilled" ? results[2].value.data.collections : [];
+  const homeContent =
+    results[2].status === "fulfilled" ? results[2].value.data : null;
+  const collections = homeContent?.collections ?? [];
   const curated = await Promise.allSettled(
     ["bestsellers", "staff-picks", "trending"].map(async (slug) => {
       const collection = collections.find((c) => c.slug === slug);
@@ -54,6 +50,7 @@ export default async function Home() {
     <main className="pine-home">
       <LandingExperience />
       <HeroSlider />
+      <HomeHighlights content={homeContent} />
       <div
         className="pine-container pine-category-strip"
         aria-label="Browse the bookshop"

@@ -1,4 +1,4 @@
-﻿/* One shared footer for every storefront route. */
+/* One shared footer for every storefront route. */
 .pine-global-footer {
   background: #f7f6f4;
   color: #172d35;
@@ -184,7 +184,7 @@
   font-size: inherit;
 }
 
-.pine-footer-legal>a::before {
+.pine-footer-legal > a::before {
   content: "·";
   display: inline-block;
   margin-right: 17px;
@@ -313,7 +313,7 @@ html[data-theme="dark"] .pine-footer-contact a {
     flex-basis: 100%;
   }
 
-  .pine-footer-legal>a::before {
+  .pine-footer-legal > a::before {
     display: none;
   }
 }
@@ -328,13 +328,13 @@ html[data-theme="dark"] .pine-footer-contact a {
   max-width: none;
 }
 
-@media(max-width:1250px) {
+@media (max-width: 1250px) {
   .pine-global-footer-inner {
     width: calc(100% - 40px);
   }
 }
 
-@media(max-width:700px) {
+@media (max-width: 700px) {
   .pine-global-footer-inner {
     width: calc(100% - 32px);
   }

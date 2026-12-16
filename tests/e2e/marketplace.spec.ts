@@ -46,6 +46,7 @@ test("customer confirms a server quote and sees an unpaid recoverable order with
   await page
     .getByRole("button", { name: "Add to book bag", exact: true })
     .click();
+  await page.getByRole("link", { name: "View cart" }).click();
   await page.waitForURL(/\/cart\?currency=USD/);
   await page
     .getByRole("link", { name: "Review checkout", exact: true })
@@ -156,7 +157,7 @@ test("seller price changes wait for moderation before publication", async ({
   await page
     .getByRole("row")
     .filter({ hasText: "The Quiet Atlas" })
-    .getByRole("link", { name: "Open", exact: true })
+    .getByRole("link", { name: "Open details ↗", exact: true })
     .click();
   await page.getByText("Existing price tools", { exact: true }).click();
   await page.getByLabel("Price", { exact: true }).fill("13.40");
@@ -173,7 +174,9 @@ test("seller price changes wait for moderation before publication", async ({
     (process.env.TEST_STOREFRONT_URL ?? "http://localhost:3000") +
       "/books/the-quiet-atlas",
   );
-  await expect(page.getByRole("combobox")).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Display price" }),
+  ).toBeVisible();
   // Publication is covered by the Phase 4 approval/synchronization acceptance test.
 });
 function totp(secret: string) {

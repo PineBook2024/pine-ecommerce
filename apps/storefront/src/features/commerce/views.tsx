@@ -259,7 +259,10 @@ export function CartView({
               </span>
               <h2>Your bag is empty.</h2>
               <p>Your next favorite story is waiting to be discovered.</p>
-              <AnimateLink href="/books" className="pine-button pine-button-gold">
+              <AnimateLink
+                href="/books"
+                className="pine-button pine-button-gold"
+              >
                 Browse books
                 <ShopIcon name="arrow" size={17} />
               </AnimateLink>

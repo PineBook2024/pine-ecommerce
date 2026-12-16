@@ -155,6 +155,9 @@ test("Phase 4 author CAD revision requires admin approval and public refetch sho
       .getByRole("button", { name: "Close record details", exact: true })
       .click();
   await publicPage
+    .getByRole("button", { name: "Price details & coupon preview" })
+    .click();
+  await publicPage
     .getByRole("button", { name: "Refresh price", exact: true })
     .click();
   await expect(

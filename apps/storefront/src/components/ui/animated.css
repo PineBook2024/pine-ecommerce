@@ -25,7 +25,7 @@ html:has(form:focus-within) {
   transform: rotate(90deg);
 }
 
-.pine-price-disclosure [data-pine-price-content]>small {
+.pine-price-disclosure [data-pine-price-content] > small {
   display: block;
   margin: 8px 0;
 }
@@ -156,14 +156,14 @@ html:has(form:focus-within) {
   transform: rotate(180deg);
 }
 
-.pine-books-menu>div,
+.pine-books-menu > div,
 .pine-books-menu ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.pine-books-menu>div {
+.pine-books-menu > div {
   position: static !important;
 }
 
@@ -265,7 +265,7 @@ html[data-theme="dark"] .pine-books-menu [data-pine-ui="menu-trigger"] {
   min-width: 0;
 }
 
-.pine-toast-content>button {
+.pine-toast-content > button {
   border: 0;
   background: transparent;
   color: #647982;
@@ -295,7 +295,7 @@ html[data-theme="dark"] .pine-books-menu [data-pine-ui="menu-trigger"] {
   font-family: Arial, sans-serif;
 }
 
-.pine-cart-drawer .pine-drawer-panel>header {
+.pine-cart-drawer .pine-drawer-panel > header {
   padding: 22px 18px 16px;
   border: 0;
   align-items: flex-start;
@@ -304,7 +304,9 @@ html[data-theme="dark"] .pine-books-menu [data-pine-ui="menu-trigger"] {
 
 .pine-cart-drawer .pine-drawer-panel h2 {
   margin: 0;
-  font: 600 16px/1.4 Arial, sans-serif;
+  font:
+    600 16px/1.4 Arial,
+    sans-serif;
 }
 
 .pine-drawer-intro {
@@ -314,7 +316,7 @@ html[data-theme="dark"] .pine-books-menu [data-pine-ui="menu-trigger"] {
   color: #737373;
 }
 
-.pine-cart-drawer .pine-drawer-panel>header button {
+.pine-cart-drawer .pine-drawer-panel > header button {
   width: 30px;
   height: 38px;
   font-size: 21px;
@@ -341,7 +343,9 @@ html[data-theme="dark"] .pine-books-menu [data-pine-ui="menu-trigger"] {
 }
 
 .pine-cart-drawer .pine-drawer-items h3 {
-  font: 600 14px/1.45 Arial, sans-serif;
+  font:
+    600 14px/1.45 Arial,
+    sans-serif;
   margin: 0 0 5px;
 }
 
@@ -359,17 +363,17 @@ html[data-theme="dark"] .pine-books-menu [data-pine-ui="menu-trigger"] {
   height: 76px;
 }
 
-.pine-cart-drawer .pine-drawer-panel>footer {
+.pine-cart-drawer .pine-drawer-panel > footer {
   padding: 16px 18px max(18px, env(safe-area-inset-bottom));
   border: 0;
   background: #fff;
 }
 
-.pine-cart-drawer .pine-drawer-panel>footer>div {
+.pine-cart-drawer .pine-drawer-panel > footer > div {
   font-size: 15px;
 }
 
-.pine-cart-drawer .pine-drawer-panel>footer>p {
+.pine-cart-drawer .pine-drawer-panel > footer > p {
   margin: 8px 0 18px;
   color: #737373;
 }
@@ -393,15 +397,39 @@ html[data-theme="dark"] .pine-books-menu [data-pine-ui="menu-trigger"] {
   background: #fff;
   color: #171717;
   font-size: 13px;
-}/* Dark mode uses neutral black and charcoal surfaces. */
-html[data-theme="dark"] { --paper: #101010; --ink: #f0f0f0; --line: #333; --muted: #aaa; --pine-ink: #f0f0f0; --pine-muted: #aaa; }
-html[data-theme="dark"] body:has(.pine-site-header) { background: #101010; color: #f0f0f0; }
+} /* Dark mode uses neutral black and charcoal surfaces. */
+html[data-theme="dark"] {
+  --paper: #101010;
+  --ink: #f0f0f0;
+  --line: #333;
+  --muted: #aaa;
+  --pine-ink: #f0f0f0;
+  --pine-muted: #aaa;
+}
+html[data-theme="dark"] body:has(.pine-site-header) {
+  background: #101010;
+  color: #f0f0f0;
+}
 html[data-theme="dark"] .pine-cart-drawer[data-pine-ui="sheet"],
-html[data-theme="dark"] .pine-cart-drawer .pine-drawer-panel > footer { background: #171717; color: #f0f0f0; }
-html[data-theme="dark"] .pine-cart-drawer .pine-drawer-items article { background: #222; border-color: #383838; }
+html[data-theme="dark"] .pine-cart-drawer .pine-drawer-panel > footer {
+  background: #171717;
+  color: #f0f0f0;
+}
+html[data-theme="dark"] .pine-cart-drawer .pine-drawer-items article {
+  background: #222;
+  border-color: #383838;
+}
 html[data-theme="dark"] .pine-cart-drawer .pine-drawer-panel > header button,
-html[data-theme="dark"] .pine-cart-drawer .pine-drawer-continue { background: #252525; border-color: #3c3c3c; color: #f0f0f0; }
+html[data-theme="dark"] .pine-cart-drawer .pine-drawer-continue {
+  background: #252525;
+  border-color: #3c3c3c;
+  color: #f0f0f0;
+}
 html[data-theme="dark"] .pine-cart-drawer .pine-drawer-intro,
 html[data-theme="dark"] .pine-cart-drawer .pine-drawer-items p,
-html[data-theme="dark"] .pine-cart-drawer .pine-drawer-panel > footer > p { color: #b0b0b0; }
-html[data-theme="dark"] .pine-cart-drawer .pine-drawer-view { background: #383838; }
+html[data-theme="dark"] .pine-cart-drawer .pine-drawer-panel > footer > p {
+  color: #b0b0b0;
+}
+html[data-theme="dark"] .pine-cart-drawer .pine-drawer-view {
+  background: #383838;
+}

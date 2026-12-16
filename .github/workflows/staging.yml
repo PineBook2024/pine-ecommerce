@@ -9,23 +9,74 @@ concurrency:
 jobs:
   quality:
     uses: ./.github/workflows/ci.yml
-  staging:
+  build-images:
     needs: quality
     if: github.ref == 'refs/heads/main' && vars.STAGING_DEPLOY_ENABLED == 'true'
-    environment: staging
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - {
+              service: api,
+              context: ./backend/api,
+              file: ./backend/api/Dockerfile,
+              site: "",
+            }
+          - {
+              service: storefront,
+              context: .,
+              file: ./infrastructure/deployment/web.Dockerfile,
+              site: storefront,
+            }
+          - {
+              service: dashboard,
+              context: .,
+              file: ./infrastructure/deployment/web.Dockerfile,
+              site: dashboard,
+            }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Name image
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}-${{ matrix.service }}" >> "$GITHUB_OUTPUT"
+      - name: Build and publish reviewed image
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          build-args: SITE=${{ matrix.site }}
+          push: true
+          tags: ${{ steps.image.outputs.name }}:${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+  staging:
+    needs: build-images
+    if: github.ref == 'refs/heads/main' && vars.STAGING_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     steps:
       - uses: actions/checkout@v4
       - name: Validate target configuration
         env:
-          HOST: ${{ vars.STAGING_HOST }}
-          USER: ${{ vars.STAGING_USER }}
-          ROOT: ${{ vars.STAGING_ROOT }}
+          DEPLOY_HOST: ${{ vars.STAGING_HOST }}
+          DEPLOY_USER: ${{ vars.STAGING_USER }}
+          DEPLOY_ROOT: ${{ vars.STAGING_ROOT }}
           KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
           KEY: ${{ secrets.STAGING_SSH_KEY }}
         run: |
-          test -n "$HOST" && test -n "$USER" && test -n "$KNOWN_HOSTS" && test -n "$KEY"
-          [[ "$HOST" =~ ^[A-Za-z0-9.-]+$ && "$USER" =~ ^[A-Za-z0-9_-]+$ && "$ROOT" =~ ^/[A-Za-z0-9/_-]+$ ]]
+          test -n "$DEPLOY_HOST" && test -n "$DEPLOY_USER" && test -n "$KNOWN_HOSTS" && test -n "$KEY"
+          [[ "$DEPLOY_HOST" =~ ^[A-Za-z0-9.-]+$ && "$DEPLOY_USER" =~ ^[A-Za-z0-9_-]+$ && "$DEPLOY_ROOT" =~ ^/[A-Za-z0-9/_-]+$ ]]
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/id_ed25519
@@ -33,10 +84,14 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
       - name: Deploy isolated staging revision
         env:
-          HOST: ${{ vars.STAGING_HOST }}
-          USER: ${{ vars.STAGING_USER }}
-          ROOT: ${{ vars.STAGING_ROOT }}
+          DEPLOY_HOST: ${{ vars.STAGING_HOST }}
+          DEPLOY_USER: ${{ vars.STAGING_USER }}
+          DEPLOY_ROOT: ${{ vars.STAGING_ROOT }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          IMAGE_PREFIX="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$REGISTRY_TOKEN" | ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "docker login ghcr.io -u '${{ github.actor }}' --password-stdin"
+          trap 'ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "docker logout ghcr.io >/dev/null 2>&1" || true' EXIT
           git archive --format=tar.gz -o /tmp/release.tar.gz "$GITHUB_SHA"
-          scp -o BatchMode=yes -o StrictHostKeyChecking=yes /tmp/release.tar.gz "$USER@$HOST:/tmp/books-$GITHUB_SHA.tar.gz"
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$USER@$HOST" "mkdir -p '$ROOT/releases/$GITHUB_SHA' && tar -xzf '/tmp/books-$GITHUB_SHA.tar.gz' --no-same-owner -C '$ROOT/releases/$GITHUB_SHA' && cd '$ROOT/releases/$GITHUB_SHA' && DEPLOY_ENVIRONMENT=staging STAGING_ENV_FILE='$ROOT/staging.env' STAGING_BACKUP_DIR='$ROOT/backups' RELEASE_REVISION='$GITHUB_SHA' bash infrastructure/deployment/deploy-staging.sh"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes /tmp/release.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:/tmp/books-$GITHUB_SHA.tar.gz"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_ROOT/releases/$GITHUB_SHA' && tar -xzf '/tmp/books-$GITHUB_SHA.tar.gz' --no-same-owner -C '$DEPLOY_ROOT/releases/$GITHUB_SHA' && cd '$DEPLOY_ROOT/releases/$GITHUB_SHA' && DEPLOY_ENVIRONMENT=staging STAGING_ENV_FILE='$DEPLOY_ROOT/staging.env' STAGING_BACKUP_DIR='$DEPLOY_ROOT/backups' STAGING_IMAGE_PREFIX='$IMAGE_PREFIX' RELEASE_REVISION='$GITHUB_SHA' bash infrastructure/deployment/deploy-staging.sh"

@@ -11,6 +11,7 @@ test("Phase 5 guest bag is private, edits quantities and merges after sign-in", 
   await page
     .getByRole("button", { name: "Add to book bag", exact: true })
     .click();
+  await page.getByRole("link", { name: "View cart" }).click();
   await page.waitForURL(/\/cart\?/);
   await expect(
     page.getByRole("heading", { name: "The Quiet Atlas", exact: true }),

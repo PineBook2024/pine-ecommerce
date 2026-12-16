@@ -28,7 +28,7 @@ test("theme selection persists and Lenis, Motion and the WebGL hero are active",
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.locator("body")).toHaveCSS(
     "background-color",
-    "rgb(9, 38, 33)",
+    "rgb(16, 16, 16)",
   );
   await page.waitForTimeout(1000);
   await page.screenshot({
@@ -91,12 +91,11 @@ test("reduced motion bypasses WebGL and Lenis; no-WebGL browsers keep the hero a
   const safe = await fallback.newPage();
   await safe.goto(site);
   await expect(
-    safe.getByRole("link", { name: "Shop New Arrivals", exact: true }),
+    safe.getByRole("link", { name: "Find Your Next Read", exact: true }),
   ).toBeVisible();
-  await expect(safe.locator(".pine-home-hero img")).toHaveJSProperty(
-    "complete",
-    true,
-  );
+  await expect(
+    safe.locator(".pine-home-hero .is-current video"),
+  ).toHaveAttribute("src", "/brand/banner-video-1.mp4");
   await safe.getByRole("button", { name: "Toggle color theme" }).click();
   await expect(safe.locator("html")).toHaveAttribute("data-theme", "dark");
   await fallback.close();

@@ -1,8 +1,13 @@
 name: Quality and acceptance
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_call:
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -71,7 +76,10 @@ jobs:
       - run: pnpm test:mobile-session
       - run: pnpm test:operations-client
       - run: pnpm contract:check
+      - run: pnpm audit --prod --audit-level high
       - run: vendor/bin/pint --test
+        working-directory: backend/api
+      - run: composer audit
         working-directory: backend/api
       - run: php artisan test --compact
         working-directory: backend/api
@@ -79,28 +87,54 @@ jobs:
         working-directory: backend/api
       - run: php artisan db:seed --class=DemoSeeder --no-interaction
         working-directory: backend/api
-      - name: Create isolated acceptance MFA fixture
+      - run: php artisan cache:clear --no-interaction
+        working-directory: backend/api
+      - name: Create isolated acceptance fixtures
         run: |
           mkdir -p .tools
+          node -e 'require("fs").writeFileSync(".tools/e2e-credentials.json",JSON.stringify({password:process.env.TEST_PASSWORD}))'
           node -e 'require("fs").writeFileSync(".tools/e2e-admin-mfa.json",JSON.stringify({secret:process.env.DEMO_ADMIN_TOTP_SECRET}))'
       - run: pnpm build && pnpm --filter @books/mobile export
       - run: pnpm exec playwright install --with-deps chromium
       - name: Browser acceptance
+        env:
+          COMMERCE_SANDBOX_ENABLED: "true"
+          COMMERCE_TAX_ADAPTER: test
+          COMMERCE_SHIPPING_ADAPTER: test
+          TEST_STOREFRONT_URL: http://localhost:3000
+          TEST_DASHBOARD_URL: http://localhost:3001
+          TEST_MOBILE_URL: http://localhost:8082
+          EXPO_PUBLIC_API_URL: http://127.0.0.1:8000/api/v1
+          CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:8082
         run: |
           (cd backend/api && APP_ENV=local php artisan serve --host=127.0.0.1 --port=8000 > /tmp/books-api.log 2>&1) &
           pnpm --filter @books/storefront start > /tmp/books-storefront.log 2>&1 &
           pnpm --filter @books/dashboard start > /tmp/books-dashboard.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://localhost:3000/ > /dev/null && curl -fsS http://localhost:3001/login > /dev/null && break; sleep 2; done
-          pnpm test:e2e
-      - run: composer audit
-        working-directory: backend/api
-      - run: pnpm audit --prod --audit-level high
+          pnpm --filter @books/mobile exec expo start --web --localhost --port 8082 > /tmp/books-mobile.log 2>&1 &
+          ready=false
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:8000/up > /dev/null 2>&1 &&
+              curl -fsS http://localhost:3000/ > /dev/null 2>&1 &&
+              curl -fsS http://localhost:3001/login > /dev/null 2>&1 &&
+              curl -fsS http://localhost:8082/shop > /dev/null 2>&1; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          if [[ "$ready" != true ]]; then
+            tail -n 80 /tmp/books-api.log /tmp/books-storefront.log /tmp/books-dashboard.log /tmp/books-mobile.log
+            exit 1
+          fi
+          pnpm test:e2e --max-failures=10
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: acceptance-evidence
           path: |
             test-results/
+            backend/api/storage/logs/laravel.log
             /tmp/books-api.log
             /tmp/books-storefront.log
             /tmp/books-dashboard.log
+            /tmp/books-mobile.log

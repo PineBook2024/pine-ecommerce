@@ -40,7 +40,7 @@ async function signIn(page: Page) {
       },
     }),
   );
-  await page.route("**/api/v1/orders", (route) =>
+  await page.route(/\/api\/v1\/orders(?:\?.*)?$/, (route) =>
     route.fulfill({
       json: { data: [], meta: { total: 4, current_page: 1, last_page: 1 } },
     }),
@@ -53,7 +53,7 @@ async function signIn(page: Page) {
   await page.route("**/api/v1/wishlist", (route) =>
     route.fulfill({ json: { data: [{ id: 1 }, { id: 2 }] } }),
   );
-  await page.route("**/api/v1/notifications", (route) =>
+  await page.route(/\/api\/v1\/notifications(?:\?.*)?$/, (route) =>
     route.fulfill({
       json: {
         data: {
@@ -125,6 +125,7 @@ test("profile shows API identity and counts, account navigation and working dial
     .click();
   await expect(page).toHaveURL(/\/shop\/search\?.*category=fiction/);
   await page.goBack();
+  await expect(page).toHaveURL(/\/account$/);
   for (const [label, path] of [
     ["Personal Information", "/account/profile"],
     ["My Orders", "/account/orders"],
@@ -134,6 +135,7 @@ test("profile shows API identity and counts, account navigation and working dial
     await page.getByRole("button", { name: label, exact: true }).last().click();
     await expect(page).toHaveURL(new RegExp(path + "$"));
     await page.goBack();
+    await expect(page).toHaveURL(/\/account$/);
   }
   expect(
     await page.evaluate(

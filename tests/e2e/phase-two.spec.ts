@@ -62,6 +62,7 @@ test("ROLE-03 approved seller selects own organization and retains customer brow
 }) => {
   await login(page, "author-one@example.test", dashboard);
   await page.goto(dashboard + "/seller/dashboard");
+  await page.locator(".seller-context-picker > summary").click();
   await expect(
     page.getByRole("heading", { name: "Seller organization" }),
   ).toBeVisible();
@@ -86,6 +87,7 @@ test("CSRF boundary rejects foreign browser origin", async ({ request }) => {
 test("unverified registration has a recovery page and cannot apply for seller access", async ({
   page,
 }) => {
+  test.setTimeout(120000);
   const response = await page.request.post(dashboard + "/api/auth/register", {
     headers: { Origin: dashboard },
     data: {
@@ -104,9 +106,8 @@ test("unverified registration has a recovery page and cannot apply for seller ac
   await expect(
     page.getByRole("heading", { name: "Verify your email" }),
   ).toBeVisible();
-  const application = await page.request.post(
-    dashboard + "/api/seller/applications",
-    {
+  const apply = () =>
+    page.request.post(dashboard + "/api/seller/applications", {
       headers: { Origin: dashboard },
       data: {
         proposed_name: "Unverified Press",
@@ -114,7 +115,12 @@ test("unverified registration has a recovery page and cannot apply for seller ac
         country: "US",
         agreement_version: "development-v1",
       },
-    },
-  );
+    });
+  let application = await apply();
+  if (application.status() === 429) {
+    const retryAfter = Number(application.headers()["retry-after"] ?? 60);
+    await page.waitForTimeout((retryAfter + 1) * 1000);
+    application = await apply();
+  }
   expect(application.status()).toBe(403);
 });

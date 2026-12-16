@@ -1,4 +1,4 @@
-﻿.pine-books-menu {
+.pine-books-menu {
   position: static;
 }
 .pine-books-menu > summary {
@@ -195,4 +195,13 @@ html[data-theme="dark"] .pine-books-menu > summary {
     transition: none;
   }
 }
-@media(min-width:701px) { .pine-books-menu[open]::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 14px); height: 15px; } }
+@media (min-width: 701px) {
+  .pine-books-menu[open]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% - 14px);
+    height: 15px;
+  }
+}

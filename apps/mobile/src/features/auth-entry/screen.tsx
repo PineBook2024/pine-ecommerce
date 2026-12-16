@@ -139,7 +139,11 @@ export function AuthEntryScreen({ register }: { register: boolean }) {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
-  const { intent, next: destination, coupon } = useLocalSearchParams<{
+  const {
+    intent,
+    next: destination,
+    coupon,
+  } = useLocalSearchParams<{
     intent?: string;
     next?: string;
     coupon?: string;

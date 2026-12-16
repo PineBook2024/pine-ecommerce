@@ -17,13 +17,10 @@ test("hero types its heading, rotates stories and supports manual controls", asy
     .locator(".pine-type-line > span[aria-hidden=true]")
     .first();
   await expect(typed).toHaveText("Brighter Days.");
-  await expect
-    .poll(() =>
-      hero
-        .locator(".is-current img")
-        .evaluate((element) => (element as HTMLImageElement).naturalWidth),
-    )
-    .toBeGreaterThan(0);
+  await expect(hero.locator(".is-current video")).toHaveAttribute(
+    "src",
+    "/brand/banner-video-1.mp4",
+  );
   expect((await hero.boundingBox())!.height).toBeGreaterThanOrEqual(640);
   await expect(hero.locator(".pine-slider-navigation")).toHaveCount(0);
   await expect(typed).not.toHaveText("Brighter Days.", { timeout: 5000 });
@@ -33,7 +30,7 @@ test("hero types its heading, rotates stories and supports manual controls", asy
   await expect(hero).toHaveAttribute("data-slide", "2", { timeout: 12000 });
   await hero.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(hero).toHaveAttribute("data-slide", "3");
+  await expect(hero).toHaveAttribute("data-slide", "1");
   await page.keyboard.press("ArrowLeft");
   await expect(hero).toHaveAttribute("data-slide", "2");
   await hero.getByRole("button", { name: "Show The reading room" }).click();
@@ -58,13 +55,10 @@ test("mobile hero fits the screen and honors reduced motion", async ({
         .evaluate((element) => getComputedStyle(element).animationName),
     )
     .toBe("none");
-  await expect
-    .poll(() =>
-      hero
-        .locator(".is-current img")
-        .evaluate((element) => (element as HTMLImageElement).naturalWidth),
-    )
-    .toBeGreaterThan(0);
+  await expect(hero.locator(".is-current video")).toHaveAttribute(
+    "src",
+    "/brand/banner-video-1.mp4",
+  );
   await hero.screenshot({ path: "test-results/storefront-hero-mobile.png" });
   expect(
     await page.evaluate(
@@ -73,17 +67,8 @@ test("mobile hero fits the screen and honors reduced motion", async ({
   ).toBeTruthy();
   await hero.getByRole("button", { name: "Show Your next chapter" }).click();
   await expect(hero).toHaveAttribute("data-slide", "2");
-  await hero
-    .getByRole("button", { name: "Show Thoughtful discoveries" })
-    .click();
-  await expect(hero).toHaveAttribute("data-slide", "3");
-  await expect
-    .poll(() =>
-      hero
-        .locator(".is-current img")
-        .evaluate((element) => (element as HTMLImageElement).naturalWidth),
-    )
-    .toBeGreaterThan(0);
+  await hero.getByRole("button", { name: "Show The reading room" }).click();
+  await expect(hero).toHaveAttribute("data-slide", "1");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
