@@ -14,7 +14,7 @@ if [[ -n "$("${compose[@]}" ps -q postgres)" ]]; then
   umask 077
   "${compose[@]}" exec -T postgres pg_dump -U books -d books -Fc > "$STAGING_BACKUP_DIR/pre-$RELEASE_REVISION.dump"
 fi
-"${compose[@]}" pull
+"${compose[@]}" pull api storefront dashboard
 "${compose[@]}" up -d --wait postgres redis clamav
 "${compose[@]}" run --rm api php artisan migrate --force --no-interaction
 "${compose[@]}" run --rm api php artisan db:seed --class=RoleSeeder --force --no-interaction
