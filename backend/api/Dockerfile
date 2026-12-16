@@ -11,7 +11,7 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --no-autoloader
 COPY . .
 RUN composer dump-autoload --no-dev --classmap-authoritative \
-    && mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views \
+    && mkdir -p storage/app/private storage/framework/cache/data storage/framework/sessions storage/framework/views \
     && chown -R www-data:www-data storage bootstrap/cache
 COPY infrastructure/php.ini /usr/local/etc/php/conf.d/marketplace.ini
 USER www-data
