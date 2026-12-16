@@ -75,10 +75,7 @@ async function handle(
   }
   let response: Response;
   try {
-    if (
-      !["GET", "HEAD"].includes(req.method) &&
-      !upstreamCookies.has("XSRF-TOKEN")
-    ) {
+    if (!["GET", "HEAD"].includes(req.method)) {
       const csrf = await fetch(
         base.replace(/\/api\/v1\/?$/, "") + "/sanctum/csrf-cookie",
         {
