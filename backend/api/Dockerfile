@@ -1,5 +1,5 @@
-FROM composer:2 AS composer
-FROM php:8.4-fpm AS runtime
+FROM public.ecr.aws/docker/library/composer:2 AS composer
+FROM public.ecr.aws/docker/library/php:8.4-fpm AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev libzip-dev libicu-dev libonig-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev unzip git \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install pdo_pgsql bcmath pcntl intl zip mbstring gd \
