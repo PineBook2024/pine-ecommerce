@@ -1,16 +1,21 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createHmac } from "node:crypto";
+import { execFileSync } from "node:child_process";
 const dashboard = process.env.TEST_DASHBOARD_URL ?? "http://localhost:3001";
-async function expireStaffWindow() {
+async function resetStaffWindow() {
+  if (process.env.CI) {
+    // Tests share the admin rate limit; reset only the isolated CI cache between cases.
+    execFileSync("php", ["artisan", "cache:clear", "--no-interaction"], {
+      cwd: "backend/api",
+    });
+    return;
+  }
   test.setTimeout(90000);
-  // Real API middleware shares authenticated request counters across routes.
-  // Keep its security limits intact before and after the exhaustive UI audit.
-  await new Promise((resolve) => setTimeout(resolve, 32000));
-  await new Promise((resolve) => setTimeout(resolve, 32000));
+  await new Promise((resolve) => setTimeout(resolve, 64000));
 }
-test.beforeAll(expireStaffWindow);
-test.afterAll(expireStaffWindow);
+test.beforeEach(resetStaffWindow);
+test.afterAll(resetStaffWindow);
 async function navigate(page: Page, route: string, mobile = false) {
   if (mobile)
     await page
