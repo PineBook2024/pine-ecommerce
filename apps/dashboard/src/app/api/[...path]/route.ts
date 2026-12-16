@@ -13,7 +13,8 @@ async function handle(
     );
   if (
     !["GET", "HEAD"].includes(req.method) &&
-    req.headers.get("origin") !== req.nextUrl.origin
+    req.headers.get("origin") !==
+      (process.env.AUTH_ORIGIN ?? req.nextUrl.origin)
   )
     return NextResponse.json(
       { error: { message: "Invalid request origin" } },
