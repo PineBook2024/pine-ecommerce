@@ -67,9 +67,12 @@ test("ROLE-03 approved seller selects own organization and retains customer brow
     page.getByRole("heading", { name: "Seller organization" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Author One", exact: true }).click();
-  await expect(page.getByRole("main").getByRole("status")).toContainText(
-    "Selected Author One",
-  );
+  await expect(
+    page
+      .getByRole("main")
+      .getByRole("status")
+      .filter({ hasText: "Selected Author One" }),
+  ).toContainText("Selected Author One");
   const forbidden = await page.request.post(
     dashboard + "/api/seller/context/select",
     { headers: { Origin: dashboard }, data: { seller_id: 999999 } },
