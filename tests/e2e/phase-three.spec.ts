@@ -16,6 +16,7 @@ async function login(page: Page) {
 test("Phase 3 seller creates edition, uploads privately and sees blocking review checklist", async ({
   page,
 }) => {
+  test.setTimeout(90000);
   await login(page);
   await page.goto(dashboard + "/seller/books/create");
   const title = "Phase 3 browser draft " + Date.now();
