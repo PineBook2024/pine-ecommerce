@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Modules\Catalog\Models\Listing;
 use App\Modules\Checkout\Contracts\ShippingQuoteInterface;
 use App\Modules\Checkout\Contracts\TaxQuoteInterface;
@@ -70,10 +71,12 @@ class AppServiceProvider extends ServiceProvider
         ResetPassword::createUrlUsing(function ($user, string $token) {
             return rtrim(config('app.frontend_url'), '/').'/reset-password?'.http_build_query(['token' => $token, 'email' => $user->email]);
         });
-        VerifyEmail::createUrlUsing(fn ($user) => URL::temporarySignedRoute('verification.callback', now()->addMinutes(60), ['id' => $user->id, 'hash' => sha1($user->email)]));
-        VerifyEmail::toMailUsing(function ($user, string $verificationUrl) {
-            $query = parse_url($verificationUrl, PHP_URL_QUERY);
+        VerifyEmail::createUrlUsing(function (User $user): string {
+            $path = URL::temporarySignedRoute('verification.callback', now()->addMinutes(60), ['id' => $user->id, 'hash' => sha1($user->email)], absolute: false);
 
+            return rtrim((string) config('app.url'), '/').$path;
+        });
+        VerifyEmail::toMailUsing(function (User $user, string $verificationUrl): MailMessage {
             return (new MailMessage)->subject('Verify your Book Marketplace account')->line('Confirm your email address to continue.')->action('Verify email', $verificationUrl);
         });
     }

@@ -77,7 +77,7 @@ class AuthController extends Controller
 
     public function verifyCallback(Request $request, string $id, string $hash): RedirectResponse
     {
-        abort_unless($request->hasValidSignature(), 403);
+        abort_unless($request->hasValidSignature(false), 403);
         $user = User::findOrFail($id);
         abort_unless(hash_equals(sha1($user->email), $hash), 403);
         $user->markEmailAsVerified();

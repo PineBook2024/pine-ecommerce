@@ -4,12 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Facades\URL;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -178,14 +178,17 @@ class PhaseTwoAccessTest extends TestCase
     public function test_signed_verification_callback_rejects_tampering_and_expiry(): void
     {
         $this->withoutMiddleware(ThrottleRequests::class);
+        config()->set('app.url', 'https://storeapi.pinedigitalhub.com');
         $user = User::factory()->unverified()->create();
-        $url = URL::temporarySignedRoute('verification.callback', now()->addMinutes(60), ['id' => $user->id, 'hash' => sha1($user->email)]);
-        $this->get($url.'x')->assertForbidden();
+        $url = (new VerifyEmail)->toMail($user)->actionUrl;
+        $this->assertStringStartsWith('https://storeapi.pinedigitalhub.com/api/v1/auth/email/verify/', $url);
+        $path = parse_url($url, PHP_URL_PATH).'?'.parse_url($url, PHP_URL_QUERY);
+        $this->get($path.'x')->assertForbidden();
         $this->assertNull($user->fresh()->email_verified_at);
         $this->travel(61)->minutes();
-        $this->get($url)->assertForbidden();
+        $this->get($path)->assertForbidden();
         $this->travelBack();
-        $this->get($url)->assertRedirect(config('app.frontend_url').'/login?verified=1');
+        $this->get($path)->assertRedirect(config('app.frontend_url').'/login?verified=1');
         $this->assertNotNull($user->fresh()->email_verified_at);
     }
 
