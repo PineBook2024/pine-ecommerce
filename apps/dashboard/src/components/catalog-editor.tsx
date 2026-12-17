@@ -1,5 +1,11 @@
 "use client";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -14,6 +20,14 @@ import {
 import { sha256 } from "@books/validation";
 import { ActionForm } from "@/components/forms";
 import { Button } from "@/components/ui/button";
+import "./catalog-studio.css";
+const workflow = [
+  ["metadata", "Book details", "Title, story & contributors"],
+  ["editions", "Editions", "Formats & specifications"],
+  ["files", "Book files", "Cover & manuscript"],
+  ["rights", "Rights", "Territories & permissions"],
+  ["review", "Review", "Check & submit"],
+];
 const formats = ["epub", "pdf", "paperback", "hardcover", "audiobook"];
 const languages = [
   "en",
@@ -121,32 +135,63 @@ export function CatalogEditor({ id }: { id: number }) {
     draft.status,
   );
   return (
-    <section className="stack">
-      <Link href="/seller/books">? Your books</Link>
-      <h1>{draft.book.title}</h1>
-      <p>
-        Revision {draft.revision_number} - {draft.status}{" "}
-        {draft.active_revision_id &&
-        !["suspended", "archived"].includes(draft.status)
-          ? "  -   An approved version remains published"
-          : "  -   Not published"}
-      </p>
-      <nav aria-label="Book workflow" className="bar">
-        {["metadata", "editions", "files", "rights", "review"].map((t) => (
-          <Button
+    <section className="book-studio">
+      <Link className="studio-back" href="/seller/books">
+        ← Book library
+      </Link>
+      <header className="studio-header">
+        <div>
+          <span className="studio-eyebrow">AUTHOR & PUBLISHER STUDIO</span>
+          <h1>{draft.book.title}</h1>
+        </div>
+        <div className="studio-status">
+          <span>{draft.status.replaceAll("_", " ")}</span>
+          <p>
+            Revision {draft.revision_number} - {draft.status}{" "}
+            {draft.active_revision_id &&
+            !["suspended", "archived"].includes(draft.status)
+              ? "  -   An approved version remains published"
+              : "  -   Not published"}
+          </p>
+        </div>
+      </header>
+      <nav aria-label="Book workflow" className="studio-steps">
+        {workflow.map(([t, label, hint], index) => (
+          <button
+            type="button"
             key={t}
-            variant={tab === t ? "default" : "outline"}
+            aria-current={tab === t ? "step" : undefined}
             onClick={() => setTab(t)}
           >
-            {t}
-          </Button>
+            <span className="studio-step-number">0{index + 1}</span>
+            <span>
+              <strong>{label}</strong>
+              <small>{hint}</small>
+            </span>
+          </button>
         ))}
       </nav>
-      <p role="status" aria-live="polite">
-        {notice}
-      </p>
-      <fieldset disabled={busy || locked} className="stack">
-        <legend>
+      {notice ? (
+        <p className="studio-notice" role="status" aria-live="polite">
+          {notice}
+        </p>
+      ) : null}
+      <div className="studio-section-heading">
+        <div>
+          <span className="studio-eyebrow">
+            STEP {workflow.findIndex(([t]) => t === tab) + 1} OF 5
+          </span>
+          <h2>{workflow.find(([t]) => t === tab)?.[1]}</h2>
+        </div>
+        <p>Changes stay private until your book is approved.</p>
+      </div>
+      {locked ? (
+        <p className="studio-notice">
+          Editing is locked until review is complete.
+        </p>
+      ) : null}
+      <fieldset disabled={busy || locked} className="studio-content">
+        <legend className="studio-sr-only">
           {locked
             ? "Editing is locked until review is complete"
             : "Edit your working revision"}
@@ -191,7 +236,7 @@ export function CatalogEditor({ id }: { id: number }) {
               page open.
             </p>
             <CatalogUpload draft={draft} onSaved={load} onError={setNotice} />
-            <ul>
+            <ul className="studio-file-list">
               {draft.files.map((f) => (
                 <li key={f.id}>
                   Edition {f.edition_id} - {f.file_role} - v{f.version} -{" "}
@@ -315,22 +360,27 @@ export function CatalogEditor({ id }: { id: number }) {
             ))}
         </details>
       ) : null}
-      <h2>Review history</h2>
-      {reviews.length ? (
-        reviews.map((r) => (
-          <article className="panel" key={r.id}>
-            <h3>
-              {r.decision} - Revision {r.revision_number}
-            </h3>
-            <p>
-              {r.reason_code}: {r.notes}
-            </p>
-            <p>{r.decided_at}</p>
-          </article>
-        ))
-      ) : (
-        <p>No decisions yet.</p>
-      )}
+      <div className="studio-history">
+        <span className="studio-eyebrow">YOUR PUBLISHING JOURNEY</span>
+        <h2>Review history</h2>
+        {reviews.length ? (
+          reviews.map((r) => (
+            <article className="panel" key={r.id}>
+              <h3>
+                {r.decision} - Revision {r.revision_number}
+              </h3>
+              <p>
+                {r.reason_code}: {r.notes}
+              </p>
+              <p>{r.decided_at}</p>
+            </article>
+          ))
+        ) : (
+          <p className="studio-empty">
+            Your review history will appear here after your first submission.
+          </p>
+        )}
+      </div>
     </section>
   );
 }
@@ -345,7 +395,7 @@ function MetadataForm({
   publishers: { id: number; name: string }[];
   save: Save;
 }) {
-  const [count, setCount] = useState(draft.contributors.length + 1);
+  const [count, setCount] = useState(Math.max(1, draft.contributors.length));
   return (
     <form
       method="post"
@@ -437,7 +487,7 @@ function MetadataForm({
       </label>
       <h3>Contributors</h3>
       {Array.from({ length: count }, (_, i) => (
-        <div className="bar" key={i}>
+        <div className="studio-contributor" key={i}>
           <label>
             Contributor {i + 1}
             <input
@@ -684,6 +734,8 @@ function CatalogUpload({
   onSaved: () => Promise<void>;
   onError: (s: string) => void;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [fileName, setFileName] = useState("");
   const [progress, setProgress] = useState("");
   const [busy, setBusy] = useState(false);
   async function upload(event: FormEvent<HTMLFormElement>) {
@@ -727,58 +779,129 @@ function CatalogUpload({
       setProgress("Uploaded. Validation and scanning queued.");
     } catch (error) {
       onError(message(error));
-      setProgress("Upload interrupted. Retry creates a fresh intent.");
+      setProgress(message(error) + " Retry your upload when ready.");
     } finally {
       await onSaved().catch(() => undefined);
       setBusy(false);
     }
   }
   return (
-    <form
-      method="post"
-      className="form"
-      onSubmit={(e) => {
-        void upload(e);
-      }}
-    >
-      <label>
-        Edition
-        <select name="edition_id" required>
-          {draft.editions.map((e) => (
-            <option key={e.id} value={e.id}>
-              {e.edition_format} - {e.id}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Purpose
-        <select name="kind">
-          <option value="master">Digital master</option>
-          <option value="cover">Public cover image</option>
-          <option value="print">Print interior PDF</option>
-          <option value="print_cover">Print cover PDF</option>
-          <option value="rights">Rights evidence PDF</option>
-        </select>
-      </label>
-      <label>
-        Cover alt text
-        <input name="alt_text" maxLength={250} />
-      </label>
-      <label>
-        File
-        <input
-          name="file"
-          type="file"
-          required
-          accept=".pdf,.epub,.mp3,.m4a,.wav,.zip,.jpg,.jpeg,.png,.webp"
-        />
-      </label>
-      <Button disabled={busy || !draft.editions.length}>
-        {busy ? "Working  -  " : "Upload privately"}
-      </Button>
-      <p role="status">{progress}</p>
-    </form>
+    <>
+      <div className="studio-upload-invite">
+        <span className="studio-upload-symbol" aria-hidden="true">
+          ↥
+        </span>
+        <div>
+          <h3>Bring your book to life</h3>
+          <p>Your cover, manuscript, and supporting files, all in one place.</p>
+        </div>
+        <Button
+          type="button"
+          disabled={!draft.editions.length}
+          onClick={() => dialog.current?.showModal()}
+        >
+          Upload a file +
+        </Button>
+      </div>
+      {!draft.editions.length ? (
+        <p className="studio-empty">
+          Add an edition in the Editions step before uploading files.
+        </p>
+      ) : null}
+      <dialog
+        ref={dialog}
+        className="studio-drawer"
+        aria-labelledby="studio-upload-title"
+        onCancel={(e) => {
+          if (busy) e.preventDefault();
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget && !busy) dialog.current?.close();
+        }}
+      >
+        <header>
+          <div>
+            <span className="studio-eyebrow">
+              YOUR BOOK, ONE FILE AT A TIME
+            </span>
+            <h2 id="studio-upload-title">Upload a book file</h2>
+          </div>
+          <button
+            className="studio-close"
+            type="button"
+            aria-label="Close upload drawer"
+            disabled={busy}
+            onClick={() => dialog.current?.close()}
+          >
+            ×
+          </button>
+        </header>
+        <p>
+          Choose an edition and file purpose, then select your file. Keep this
+          drawer open until the upload finishes.
+        </p>
+        <form
+          method="post"
+          className="form studio-upload-form"
+          onSubmit={(e) => {
+            void upload(e);
+          }}
+        >
+          <label>
+            Edition
+            <select name="edition_id" required disabled={busy}>
+              {draft.editions.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {e.edition_format} - {e.id}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Purpose
+            <select name="kind" disabled={busy}>
+              <option value="master">Digital master</option>
+              <option value="cover">Public cover image</option>
+              <option value="print">Print interior PDF</option>
+              <option value="print_cover">Print cover PDF</option>
+              <option value="rights">Rights evidence PDF</option>
+            </select>
+          </label>
+          <label>
+            Cover alt text
+            <input
+              name="alt_text"
+              maxLength={250}
+              disabled={busy}
+              placeholder="Describe the cover for readers using screen readers"
+            />
+          </label>
+          <label className="studio-file-picker">
+            <span className="studio-upload-symbol" aria-hidden="true">
+              ↥
+            </span>
+            <strong>{fileName || "Choose your file"}</strong>
+            <span>PDF, EPUB, audio, ZIP, or cover image · Max 100 MB</span>
+            <input
+              name="file"
+              type="file"
+              disabled={busy}
+              onChange={(e) => setFileName(e.target.files?.[0]?.name ?? "")}
+              required
+              accept=".pdf,.epub,.mp3,.m4a,.wav,.zip,.jpg,.jpeg,.png,.webp"
+            />
+          </label>
+          <Button disabled={busy || !draft.editions.length}>
+            {busy ? "Uploading… Please keep this open" : "Upload securely →"}
+          </Button>
+          {progress ? (
+            <p className="studio-notice" role="status" aria-live="polite">
+              {progress}
+            </p>
+          ) : null}
+        </form>
+      </dialog>
+    </>
   );
 }
 export function NewCatalogBook() {
@@ -788,7 +911,7 @@ export function NewCatalogBook() {
   return (
     <form
       method="post"
-      className="form panel"
+      className="form studio-create-form"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
@@ -809,18 +932,43 @@ export function NewCatalogBook() {
     >
       <label>
         Title
-        <input name="title" required maxLength={200} />
+        <input
+          name="title"
+          required
+          maxLength={200}
+          placeholder="Give your book a memorable title"
+        />
       </label>
       <label>
         Author
-        <input name="author" required maxLength={120} />
+        <input
+          name="author"
+          required
+          maxLength={120}
+          placeholder="Author name or pen name"
+        />
       </label>
       <label>
         Synopsis
-        <textarea name="synopsis" required maxLength={20000} />
+        <textarea
+          name="synopsis"
+          required
+          maxLength={20000}
+          rows={6}
+          placeholder="Introduce your story. What will readers discover inside?"
+        />
       </label>
-      <Button disabled={busy}>Create draft</Button>
-      <p role="alert">{notice}</p>
+      <div className="studio-create-actions">
+        <p>Your draft is private. You can edit everything before submitting.</p>
+        <Button disabled={busy}>
+          {busy ? "Creating your draft…" : "Create book draft →"}
+        </Button>
+      </div>
+      {notice ? (
+        <p className="studio-notice" role="alert">
+          {notice}
+        </p>
+      ) : null}
     </form>
   );
 }

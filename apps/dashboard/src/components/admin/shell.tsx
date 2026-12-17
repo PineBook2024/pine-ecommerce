@@ -482,7 +482,11 @@ function AdminShellContent({
                 {path.split("/")[3] ? (
                   <>
                     <span aria-hidden="true">/</span>
-                    <span>Record #{path.split("/")[3]}</span>
+                    <span>
+                      {path.split("/")[3] === "create"
+                        ? "New book"
+                        : "Record #" + path.split("/")[3]}
+                    </span>
                   </>
                 ) : null}
               </nav>
