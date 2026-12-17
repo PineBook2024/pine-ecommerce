@@ -24,7 +24,7 @@ test("Phase 3 seller creates edition, uploads privately and sees blocking review
   await page
     .getByLabel("Synopsis", { exact: true })
     .fill("A private catalog revision created in a browser acceptance test.");
-  await page.getByRole("button", { name: "Create draft", exact: true }).click();
+  await page.getByRole("button", { name: "Create book draft" }).click();
   await page.waitForURL(/\/seller\/books\/\d+$/);
   await expect(
     page.getByRole("heading", { name: title, exact: true }),

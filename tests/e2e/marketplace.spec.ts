@@ -99,7 +99,7 @@ test("seller creates a draft and customer cannot open administrative portal", as
   await page
     .getByLabel("Synopsis", { exact: true })
     .fill("An unpublished title for browser acceptance testing.");
-  await page.getByRole("button", { name: "Create draft", exact: true }).click();
+  await page.getByRole("button", { name: "Create book draft" }).click();
   await page.waitForURL(/\/seller\/books\/\d+$/);
   await expect(page.getByText(title, { exact: true })).toBeVisible();
   await page.context().clearCookies();
