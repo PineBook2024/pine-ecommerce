@@ -272,13 +272,7 @@ body:has(.pine-site-header) {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    90deg,
-    #002f2be6 0%,
-    #003f3894 33%,
-    #003f381a 60%,
-    transparent 100%
-  );
+  background: #0000006b;
 }
 
 .pine-hero-content {
@@ -886,7 +880,7 @@ body:has(.pine-site-header) {
 }
 
 .pine-collections-banner .pine-hero-shade {
-  background: linear-gradient(90deg, #002f2bea, #003f389e 36%, #003f3810 70%);
+  background: #0000006b;
 }
 
 .pine-collections-banner .pine-banner-image {
@@ -1667,7 +1661,7 @@ body:has(.pine-site-header) {
   }
 
   .pine-home-hero .pine-hero-shade {
-    background: linear-gradient(90deg, #002f2beb, #003f38ae 55%, #003f3833);
+    background: #0000006b;
   }
 
   .pine-hero-content {
@@ -1873,7 +1867,7 @@ body:has(.pine-site-header) {
   }
 
   .pine-editorial-banner .pine-hero-shade {
-    background: linear-gradient(90deg, #002f2be9, #003f38aa 65%, #003f3833);
+    background: #0000006b;
   }
 
   .pine-editorial-content {

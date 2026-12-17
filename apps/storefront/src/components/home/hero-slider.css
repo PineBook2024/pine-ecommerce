@@ -39,14 +39,7 @@
 .pine-slider-shade {
   z-index: -2;
   background:
-    linear-gradient(
-      90deg,
-      #052e29f5 0%,
-      #052e29dd 25%,
-      #052e298c 45%,
-      #052e2908 77%
-    ),
-    linear-gradient(0deg, #021f25bd 0%, transparent 36%, #072f261a 100%);
+    #0000006b;
 }
 .pine-slider-glow {
   z-index: -1;
