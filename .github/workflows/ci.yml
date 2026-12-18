@@ -12,18 +12,7 @@ permissions:
   contents: read
 jobs:
   quality:
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: public.ecr.aws/docker/library/postgres:18-alpine
-        env:
-          POSTGRES_DB: books_test
-          POSTGRES_USER: books
-          POSTGRES_PASSWORD: ci-only-password
-        ports: [5432:5432]
-        options: >-
-          --health-cmd "pg_isready -U books -d books_test"
-          --health-interval 5s --health-timeout 5s --health-retries 20
+    runs-on: ubuntu-24.04
     env:
       APP_ENV: testing
       DB_CONNECTION: pgsql
@@ -43,6 +32,12 @@ jobs:
       TEST_PASSWORD: CiOnlyTestPassword123!
       DEMO_ADMIN_TOTP_SECRET: JBSWY3DPEHPK3PXP
     steps:
+      - name: Start runner PostgreSQL
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE USER books WITH PASSWORD 'ci-only-password'"
+          sudo -u postgres createdb --owner=books books_test
+          PGPASSWORD=ci-only-password psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -U books -d books_test -c "SELECT 1"
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
