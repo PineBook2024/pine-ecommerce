@@ -51,6 +51,7 @@ test("Phase 3 seller creates edition, uploads privately and sees blocking review
     }),
   ).toBeVisible();
   await expect(page.getByText(/master.*scanning/)).toBeVisible();
+  await page.getByRole("button", { name: "Close upload drawer" }).click();
   await workflow.getByRole("button", { name: /Review/ }).click();
   await expect(
     page.getByRole("button", {
