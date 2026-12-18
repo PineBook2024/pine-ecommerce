@@ -175,6 +175,25 @@ class PhaseTwoAccessTest extends TestCase
         $this->assertNotSame('https://evil.example', $response->headers->get('Access-Control-Allow-Origin'));
     }
 
+    public function test_verification_resend_has_its_own_rate_limit(): void
+    {
+        $user = User::factory()->unverified()->create();
+        Sanctum::actingAs($user);
+
+        for ($attempt = 0; $attempt < 7; $attempt++) {
+            $this->getJson('/api/v1/auth/me')->assertOk();
+        }
+
+        $this->postJson('/api/v1/auth/email/verification-notification')->assertOk();
+        Notification::assertSentTo($user, VerifyEmail::class);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->postJson('/api/v1/auth/resend-verification')->assertOk();
+        }
+
+        $this->postJson('/api/v1/auth/email/verification-notification')->assertStatus(429);
+    }
+
     public function test_signed_verification_callback_rejects_tampering_and_expiry(): void
     {
         $this->withoutMiddleware(ThrottleRequests::class);

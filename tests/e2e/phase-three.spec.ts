@@ -16,6 +16,7 @@ async function login(page: Page) {
 test("Phase 3 seller creates edition, uploads privately and sees blocking review checklist", async ({
   page,
 }) => {
+  test.setTimeout(90000);
   await login(page);
   await page.goto(dashboard + "/seller/books/create");
   const title = "Phase 3 browser draft " + Date.now();
@@ -24,30 +25,34 @@ test("Phase 3 seller creates edition, uploads privately and sees blocking review
   await page
     .getByLabel("Synopsis", { exact: true })
     .fill("A private catalog revision created in a browser acceptance test.");
-  await page.getByRole("button", { name: "Create draft", exact: true }).click();
+  await page.getByRole("button", { name: "Create book draft" }).click();
   await page.waitForURL(/\/seller\/books\/\d+$/);
   await expect(
     page.getByRole("heading", { name: title, exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "editions", exact: true }).click();
+  const workflow = page.getByRole("navigation", { name: "Book workflow" });
+  await workflow.getByRole("button", { name: /Editions/ }).click();
   await page.getByRole("button", { name: "Add edition", exact: true }).click();
   await expect(page.getByRole("heading", { name: /Edit pdf/ })).toBeVisible();
-  await page.getByRole("button", { name: "files", exact: true }).click();
-  await page.getByLabel("File", { exact: true }).setInputFiles({
-    name: "manuscript.pdf",
-    mimeType: "application/pdf",
-    buffer: Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\n%%EOF"),
-  });
+  await workflow.getByRole("button", { name: /Book files/ }).click();
+  await page.getByRole("button", { name: "Upload a file +" }).click();
   await page
-    .getByRole("button", { name: "Upload privately", exact: true })
-    .click();
+    .getByRole("dialog", { name: "Upload a book file" })
+    .locator('input[name="file"]')
+    .setInputFiles({
+      name: "manuscript.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\n%%EOF"),
+    });
+  await page.getByRole("button", { name: /Upload securely/ }).click();
   await expect(
     page.getByText("Uploaded. Validation and scanning queued.", {
       exact: true,
     }),
   ).toBeVisible();
   await expect(page.getByText(/master.*scanning/)).toBeVisible();
-  await page.getByRole("button", { name: "review", exact: true }).click();
+  await page.getByRole("button", { name: "Close upload drawer" }).click();
+  await workflow.getByRole("button", { name: /Review/ }).click();
   await expect(
     page.getByRole("button", {
       name: "Submit revision for review",

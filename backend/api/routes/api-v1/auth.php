@@ -13,8 +13,8 @@ Route::prefix('auth')->group(function () {
         Route::get('me', [Auth::class, 'me']);
         Route::post('logout', [Auth::class, 'logout']);
         Route::post('verify-email', [Auth::class, 'verify'])->name('verification.verify');
-        Route::post('resend-verification', [Auth::class, 'resend'])->middleware('throttle:6,1');
-        Route::post('email/verification-notification', [Auth::class, 'resend'])->middleware('throttle:6,1');
+        Route::post('resend-verification', [Auth::class, 'resend'])->middleware('throttle:6,1,verification-resend:');
+        Route::post('email/verification-notification', [Auth::class, 'resend'])->middleware('throttle:6,1,verification-resend:');
         Route::post('two-factor', [Auth::class, 'twoFactor']);
     });
 });
