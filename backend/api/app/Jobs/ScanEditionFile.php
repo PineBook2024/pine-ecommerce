@@ -32,7 +32,7 @@ class ScanEditionFile implements ShouldQueue
         }
         $status = app(MalwareScanner::class)->scan($file->private_storage_key, $file->hash);
         $derivative = null;
-        if ($status === 'clean' && $file->file_role === 'cover') {
+        if ($status === 'clean' && in_array($file->file_role, ['cover', 'gallery'], true)) {
             if (! function_exists('imagecreatefromstring')) {
                 throw new RuntimeException('GD is required to generate safe cover derivatives.');
             }

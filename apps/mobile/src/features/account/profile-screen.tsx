@@ -500,51 +500,6 @@ export function ProfileScreen() {
             </Animated.View>
           </ScrollView>
         )}
-        <View
-          accessibilityRole="tablist"
-          accessibilityLabel="Main navigation"
-          style={[s.nav, { paddingBottom: Math.max(insets.bottom, 10) }]}
-        >
-          {(
-            [
-              ["Home", "home", "/shop"],
-              ["Explore", "search", "/shop/search"],
-              ["Bag", "bag", "/shop/cart"],
-              ["Library", "book", "/account/library"],
-              ["Profile", "user", "/account"],
-            ] as const
-          ).map(([label, icon, href]) => (
-            <Pressable
-              key={label}
-              accessibilityRole="tab"
-              accessibilityLabel={label}
-              accessibilityState={{ selected: label === "Profile" }}
-              aria-selected={label === "Profile"}
-              onPress={() => {
-                if (label !== "Profile") router.push(href);
-              }}
-              style={s.navItem}
-            >
-              <HomeIcon
-                name={icon}
-                size={25}
-                color={label === "Profile" ? "#008377" : "#6d878d"}
-                filled={label === "Profile"}
-              />
-              <Text
-                style={[
-                  s.navLabel,
-                  label === "Profile" && {
-                    color: "#008377",
-                    fontWeight: "600",
-                  },
-                ]}
-              >
-                {label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
       </View>
       <Modal
         visible={panel !== null}

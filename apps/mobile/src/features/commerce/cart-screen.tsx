@@ -589,57 +589,6 @@ export function CartScreen() {
             ) : null}
           </View>
         </ScrollView>
-        <View
-          accessibilityRole="tablist"
-          accessibilityLabel="Main navigation"
-          style={[s.nav, { paddingBottom: Math.max(insets.bottom, 10) }]}
-        >
-          {(
-            [
-              ["Home", "home", "/shop"],
-              ["Explore", "search", "/shop/search"],
-              ["Bag", "bag", "/shop/cart"],
-              ["Library", "book", "/shop/library"],
-              ["Profile", "user", token ? "/account" : "/login"],
-            ] as const
-          ).map(([label, icon, href]) => (
-            <Pressable
-              key={label}
-              accessibilityRole="tab"
-              accessibilityLabel={label}
-              aria-selected={label === "Bag"}
-              accessibilityState={{ selected: label === "Bag" }}
-              onPress={() => {
-                if (label !== "Bag") router.push(href);
-              }}
-              style={s.navItem}
-            >
-              <View>
-                <HomeIcon
-                  name={icon}
-                  size={25}
-                  color={label === "Bag" ? "#008377" : "#6b858e"}
-                  filled={label === "Bag"}
-                />
-                {label === "Bag" && count > 0 ? (
-                  <View style={s.badge}>
-                    <Text style={s.badgeText}>
-                      {count > 99 ? "99+" : count}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-              <Text
-                style={[
-                  s.navLabel,
-                  label === "Bag" && { color: "#008377", fontWeight: "700" },
-                ]}
-              >
-                {label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
       </View>
       <Modal
         visible={estimateOpen}

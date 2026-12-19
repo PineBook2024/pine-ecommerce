@@ -2,7 +2,7 @@ import { AnimateLink } from "@/components/ui/animated";
 import Image from "next/image";
 import Link from "next/link";
 import { api } from "@/lib/session";
-import type { Book } from "@books/api-client";
+import type { Book, Category } from "@books/api-client";
 import { Shelf } from "@/components/home/shelf";
 import { ShopIcon } from "@/components/home/icon";
 import { AnimatedHeading, Reveal } from "@/components/home/animation";
@@ -13,25 +13,19 @@ import {
   HomeHighlights,
   type HomeHighlightsContent,
 } from "@/components/home-highlights";
-const categories = [
-  ["Books", "Stories to get lost in", "book", "/books"],
-  ["Bestsellers", "Your next favorite read", "star", "/#bestsellers"],
-  ["Kids", "Big adventures for little readers", "sun", "/#kids-books"],
-  ["Gifts", "Thoughtful finds for book lovers", "gift", "/books?q=gift"],
-  ["Stationery", "Ideas begin with a page", "book", "/books?q=journal"],
-  ["Lifestyle", "A little everyday inspiration", "leaf", "/#brighter-living"],
-  ["Sale", "Find your next great read", "tag", "/books"],
-] as const;
 export default async function Home() {
   const results = await Promise.allSettled([
     api<{ data: Book[] }>("books?limit=48&sort=newest"),
     api<{ data: Book[] }>("books?category=children&limit=8"),
     api<{ data: HomeHighlightsContent }>("home"),
+    api<{ data: Category[] }>("categories?home=1"),
   ]);
   const books = results[0].status === "fulfilled" ? results[0].value.data : [];
   const kids = results[1].status === "fulfilled" ? results[1].value.data : [];
   const homeContent =
     results[2].status === "fulfilled" ? results[2].value.data : null;
+  const categories =
+    results[3].status === "fulfilled" ? results[3].value.data : [];
   const collections = homeContent?.collections ?? [];
   const curated = await Promise.allSettled(
     ["bestsellers", "staff-picks", "trending"].map(async (slug) => {
@@ -55,31 +49,33 @@ export default async function Home() {
         className="pine-container pine-category-strip"
         aria-label="Browse the bookshop"
       >
-        {categories.map(([title, description, icon, href], i) => (
+        {categories.map((category, i) => (
           <Link
-            href={href}
-            key={title}
-            className={`pine-category pine-category-${i}`}
+            href={"/books?category=" + encodeURIComponent(category.slug)}
+            key={category.id}
+            className={`pine-category pine-category-${category.slug === "sale" ? "sale" : i}`}
           >
             <span className="pine-category-art">
               <Image
                 src={
-                  i === 2
+                  category.image_url ??
+                  (category.slug === "children"
                     ? "/home/little-readers.webp"
-                    : i === 4
+                    : category.slug === "stationery"
                       ? "/home/study-nook.webp"
-                      : "/home/reading-room.webp"
+                      : "/home/reading-room.webp")
                 }
                 alt=""
                 width={110}
                 height={90}
+                unoptimized
               />
-              <ShopIcon name={icon} size={25} />
+              <ShopIcon name={category.icon} size={25} />
             </span>
             <span>
-              <strong>{title}</strong>
-              <small>{description}</small>
-              {i === 6 && (
+              <strong>{category.name}</strong>
+              <small>{category.description}</small>
+              {category.slug === "sale" && (
                 <b>
                   Shop Now <ShopIcon name="arrow" size={12} />
                 </b>

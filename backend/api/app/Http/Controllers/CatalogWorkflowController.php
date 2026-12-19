@@ -15,7 +15,7 @@ class CatalogWorkflowController extends Controller
 
     public function options(): array
     {
-        return ['data' => ['categories' => DB::table('categories')->where('active', true)->orderBy('sort_order')->get(['id', 'name']), 'publishers' => DB::table('publishers')->orderBy('name')->limit(200)->get(['id', 'name'])]];
+        return ['data' => ['categories' => DB::table('categories')->where('active', true)->whereNull('deleted_at')->orderBy('sort_order')->get(['id', 'name']), 'publishers' => DB::table('publishers')->orderBy('name')->limit(200)->get(['id', 'name'])]];
     }
 
     public function index(Request $request): array

@@ -1,3 +1,4 @@
+import { CartDrawer } from "@/features/commerce/cart-drawer";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -66,6 +67,7 @@ export function BookDetailScreen({ slug }: { slug: string }) {
   );
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const bookQuery = useQuery({
     queryKey: ["mobile-book-detail", slug, currency, territory],
     queryFn: () =>
@@ -136,8 +138,8 @@ export function BookDetailScreen({ slug }: { slug: string }) {
           market: territory,
         }),
       });
+      setCartOpen(true);
       await client.invalidateQueries({ queryKey: ["commerce-cart"] });
-      setNotice("Added to your cart.");
     } catch (error) {
       setNotice(messageFor(error));
     } finally {
@@ -157,6 +159,7 @@ export function BookDetailScreen({ slug }: { slug: string }) {
   }
   return (
     <View style={s.root}>
+      <CartDrawer visible={cartOpen} onClose={() => setCartOpen(false)} />
       <Stack.Screen
         options={{ headerShown: false, title: book?.title ?? "Book details" }}
       />
@@ -434,7 +437,7 @@ export function BookDetailScreen({ slug }: { slug: string }) {
                   end={{ x: 1, y: 0 }}
                   style={s.cartGradient}
                 >
-                  <HomeIcon name="bag" size={25} color="#fff" />
+                  <HomeIcon name="bag" size={20} color="#fff" />
                   <Text style={s.cartLabel}>
                     {busy ? "Please wait…" : "Add to Cart"}
                   </Text>
@@ -798,7 +801,7 @@ const s = StyleSheet.create({
   },
   cart: { borderRadius: 35, overflow: "hidden", marginBottom: 10 },
   cartGradient: {
-    minHeight: 56,
+    minHeight: 46,
     flexDirection: "row",
     gap: 12,
     justifyContent: "center",
@@ -806,7 +809,7 @@ const s = StyleSheet.create({
   },
   cartLabel: {
     fontFamily: "PineSans",
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: "600",
     color: "#fff",
   },

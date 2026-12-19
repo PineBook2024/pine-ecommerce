@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CatalogUploads
 {
@@ -19,18 +20,19 @@ class CatalogUploads
     public function intent(Request $request): array
     {
         $request->merge(['file_role' => $request->input('kind', $request->input('file_role'))]);
-        $data = $request->validate(['edition_id' => 'required|integer', 'file_role' => 'required|in:master,rights,print,print_cover,cover', 'filename' => 'required|string|max:200', 'size_bytes' => 'required|integer|min:1|max:104857600', 'hash_sha256' => 'required|regex:/^[a-f0-9]{64}$/', 'mime' => 'required|string|max:100', 'alt_text' => 'required_if:file_role,cover|nullable|string|max:250']);
+        $data = $request->validate(['edition_id' => 'required|integer', 'file_role' => 'required|in:master,rights,print,print_cover,cover,gallery', 'filename' => 'required|string|max:200', 'size_bytes' => 'required|integer|min:1|max:104857600', 'hash_sha256' => 'required|regex:/^[a-f0-9]{64}$/', 'mime' => 'required|string|max:100', 'alt_text' => 'required_if:file_role,cover,gallery|nullable|string|max:250']);
         $sku = DB::table('skus')->where('edition_id', $data['edition_id'])->whereExists(fn ($q) => $q->selectRaw('1')->from('seller_listings')->whereColumn('seller_listings.id', 'skus.listing_id')->where('seller_id', $request->attributes->get('seller')->id))->first() ?? abort(404);
 
         return DB::transaction(function () use ($request, $data, $sku) {
             $listing = $this->revisions->editable($request, $sku->listing_id);
             $snapshot = $this->revisions->snapshot($listing);
+            abort_if($data['file_role'] === 'gallery' && count(array_filter($this->revisions->files($snapshot), fn ($file) => $file['file_role'] === 'gallery')) >= 12 && ! $request->integer('replace_file_id'), 422, 'A book supports up to 12 gallery images.');
             $edition = collect($snapshot['editions'])->firstWhere('id', $data['edition_id']) ?? abort(404);
             $extension = strtolower(pathinfo($data['filename'], PATHINFO_EXTENSION));
-            abort_if($data['file_role'] === 'cover' && trim(strip_tags($data['alt_text'] ?? '')) === '', 422, 'Cover alt text is required.');
+            abort_if(in_array($data['file_role'], ['cover', 'gallery'], true) && trim(strip_tags($data['alt_text'] ?? '')) === '', 422, 'Cover alt text is required.');
             $allowed = $this->allowed($edition['edition_format'], $data['file_role']);
             abort_unless(isset($allowed[$extension]) && in_array($data['mime'], $allowed[$extension], true), 422, 'Extension and MIME must match the upload purpose.');
-            abort_if($data['file_role'] === 'cover' && $data['size_bytes'] > 10 * 1024 * 1024, 422, 'Cover images are limited to 10 MB.');
+            abort_if(in_array($data['file_role'], ['cover', 'gallery'], true) && $data['size_bytes'] > 10 * 1024 * 1024, 422, 'Cover images are limited to 10 MB.');
             $listing = $this->revisions->save($listing, $snapshot, 'catalog.upload_initiated');
             $id = (string) Str::uuid();
             $expires = now()->addMinutes(15);
@@ -43,7 +45,7 @@ class CatalogUploads
 
     public function allowed(string $format, string $kind): array
     {
-        if ($kind === 'cover') {
+        if (in_array($kind, ['cover', 'gallery'], true)) {
             return ['jpg' => ['image/jpeg'], 'jpeg' => ['image/jpeg'], 'png' => ['image/png'], 'webp' => ['image/webp']];
         }
         if (in_array($kind, ['rights', 'print', 'print_cover'], true)) {
@@ -68,6 +70,12 @@ class CatalogUploads
             abort_unless(! $intent->completed_at && now()->lt($intent->expires_at), 409, 'Upload intent expired or used.');
             $listing = $this->catalog->listing($request, $intent->listing_id, true);
             abort_unless($listing->working_revision_id === $intent->revision_id && ! in_array($listing->status, ['submitted', 'in_review', 'suspended', 'archived'], true), 409, 'Draft revision changed. Create a new intent.');
+            $snapshot = $this->revisions->snapshot($listing);
+            $replaceId = $request->integer('replace_file_id');
+            if ($replaceId) {
+                abort_unless(in_array($replaceId, $snapshot['file_ids'], true) && DB::table('edition_files')->where('id', $replaceId)->where('listing_id', $listing->id)->where('edition_id', $intent->edition_id)->where('file_role', $intent->file_role)->exists(), 409, 'The file to replace has changed. Refresh before retrying.');
+            }
+            abort_if($intent->file_role === 'gallery' && ! $replaceId && count(array_filter($this->revisions->files($snapshot), fn ($file) => $file['file_role'] === 'gallery')) >= 12, 422, 'A book supports up to 12 gallery images.');
             $file = $request->file('file');
             $extension = strtolower($file->getClientOriginalExtension());
             abort_unless($extension === $intent->extension && $file->getSize() === $intent->expected_size && hash_equals($intent->expected_hash, hash_file('sha256', $file->getRealPath())), 422, 'Upload extension, size or SHA-256 does not match its intent.');
@@ -109,7 +117,7 @@ class CatalogUploads
                     $zip->close();
                 }
             }
-            if ($intent->file_role === 'cover') {
+            if (in_array($intent->file_role, ['cover', 'gallery'], true)) {
                 $dimensions = @getimagesize($file->getRealPath());
                 abort_unless($dimensions && $dimensions[0] >= 300 && $dimensions[1] >= 300 && $dimensions[0] <= 8000 && $dimensions[1] <= 8000 && $dimensions[0] * $dimensions[1] <= 32000000, 422, 'Cover dimensions must be 300�8000 pixels, at most 32 megapixels.');
             }
@@ -123,7 +131,7 @@ class CatalogUploads
             $fileId = DB::table('edition_files')->insertGetId(['edition_id' => $intent->edition_id, 'listing_id' => $listing->id, 'revision_id' => $intent->revision_id, 'uploaded_by' => $request->user()->id, 'file_role' => $intent->file_role, 'private_storage_key' => $intent->storage_key, 'hash' => $intent->expected_hash, 'size' => $intent->expected_size, 'mime' => $mime, 'original_extension' => $extension, 'alt_text' => $intent->alt_text, 'version' => $version, 'scanning_status' => 'pending', 'validation_status' => 'uploaded', 'created_at' => now(), 'updated_at' => now()]);
             DB::table('upload_intents')->where('id', $id)->update(['completed_at' => now()]);
             $snapshot = $this->revisions->snapshot($listing);
-            $snapshot['file_ids'] = array_values(array_filter($snapshot['file_ids'], fn ($existing) => ! DB::table('edition_files')->where('id', $existing)->where('edition_id', $intent->edition_id)->where('file_role', $intent->file_role)->exists()));
+            $snapshot['file_ids'] = array_values(array_filter($snapshot['file_ids'], fn ($existing) => $intent->file_role === 'gallery' ? $existing !== $replaceId : ! DB::table('edition_files')->where('id', $existing)->where('edition_id', $intent->edition_id)->where('file_role', $intent->file_role)->exists()));
             $snapshot['file_ids'][] = $fileId;
             $listing = $this->revisions->save($listing, $snapshot, 'catalog.file_uploaded');
 
@@ -145,6 +153,40 @@ class CatalogUploads
             }
 
             return ['data' => ['id' => $id, 'validation_status' => $file->validation_status === 'uploaded' ? 'scanning' : $file->validation_status]];
+        });
+    }
+
+    public function preview(Request $request, int $id): StreamedResponse
+    {
+        $file = DB::table('edition_files')->where('id', $id)->first() ?? abort(404);
+        $listing = $this->catalog->listing($request, $file->listing_id);
+        abort_unless(in_array($id, $this->revisions->snapshot($listing)['file_ids'], true), 404);
+        abort_unless($file->scanning_status === 'clean' && $file->validation_status === 'validated', 409, 'Preview is available after scanning completes.');
+        $image = in_array($file->file_role, ['cover', 'gallery'], true);
+        $key = $image ? $file->cover_derivative_key : $file->private_storage_key;
+        abort_unless($key && Storage::disk(config('marketplace.private_disk'))->exists($key), 404);
+        $mime = $image ? 'image/jpeg' : $file->mime;
+        $inline = $image || $mime === 'application/pdf' || str_starts_with($mime, 'audio/');
+
+        return Storage::disk(config('marketplace.private_disk'))->response($key, $file->file_role.'-v'.$file->version.'.'.($image ? 'jpg' : $file->original_extension), ['Content-Type' => $mime, 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff', 'Content-Security-Policy' => "sandbox; default-src 'none'"], $inline ? 'inline' : 'attachment');
+    }
+
+    public function remove(Request $request, int $id): array
+    {
+        return DB::transaction(function () use ($request, $id) {
+            $file = DB::table('edition_files')->where('id', $id)->first() ?? abort(404);
+            $listing = $this->revisions->editable($request, $file->listing_id);
+            $snapshot = $this->revisions->snapshot($listing);
+            abort_unless(in_array($id, $snapshot['file_ids'], true), 404);
+            $snapshot['file_ids'] = array_values(array_filter($snapshot['file_ids'], fn ($fileId) => $fileId !== $id));
+            foreach ($snapshot['rights'] as &$right) {
+                if (($right['evidence_file_id'] ?? null) === $id) {
+                    $right['evidence_file_id'] = null;
+                }
+            }
+            $listing = $this->revisions->save($listing, $snapshot, 'catalog.file_removed');
+
+            return ['data' => ['id' => $id, 'version' => $listing->lock_version]];
         });
     }
 }

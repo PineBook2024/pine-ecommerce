@@ -621,104 +621,32 @@
     },
     "/categories": {
       "get": {
-        "operationId": "get__categories",
-        "summary": "Public catalog content",
-        "tags": ["categories"],
-        "security": [],
-        "parameters": [],
+        "summary": "Active shared catalog categories",
+        "parameters": [
+          {
+            "name": "home",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": "Success. Lists use data with cursor metadata or a Laravel pagination envelope.",
+            "description": "Categories",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "required": ["data"],
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/GenericRecord"
-                    },
-                    "meta": {
-                      "type": "object",
-                      "additionalProperties": true
-                    },
-                    "errors": {
                       "type": "array",
                       "items": {
-                        "type": "object"
+                        "$ref": "#/components/schemas/Category"
                       }
                     }
-                  },
-                  "required": ["data"]
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  }
                 }
               }
             }
@@ -15437,6 +15365,9 @@
                   "file": {
                     "type": "string",
                     "format": "binary"
+                  },
+                  "replace_file_id": {
+                    "type": "integer"
                   }
                 },
                 "required": ["file"]
@@ -31422,6 +31353,268 @@
           }
         ]
       }
+    },
+    "/seller/files/{id}/preview": {
+      "get": {
+        "summary": "Preview an owned scanned file in the current working revision",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Clean file stream"
+          },
+          "404": {
+            "description": "File not accessible"
+          },
+          "409": {
+            "description": "Scan not complete"
+          }
+        }
+      }
+    },
+    "/seller/files/{id}": {
+      "delete": {
+        "summary": "Remove an owned file from the working revision",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["version"],
+                "properties": {
+                  "version": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Removed from draft"
+          },
+          "409": {
+            "description": "Revision conflict"
+          }
+        }
+      }
+    },
+    "/books/{id}/images/{fileId}": {
+      "get": {
+        "summary": "Serve a scanned gallery image from the approved revision",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JPEG image"
+          },
+          "404": {
+            "description": "Image not published"
+          }
+        }
+      }
+    },
+    "/admin/categories": {
+      "get": {
+        "summary": "List categories (MFA super admin)",
+        "responses": {
+          "200": {
+            "description": "Categories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data"],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Category"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create category (MFA super admin)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Category saved"
+          }
+        }
+      }
+    },
+    "/admin/categories/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "patch": {
+        "summary": "Update category (MFA super admin)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Category saved"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Remove category from all discovery surfaces (MFA super admin)",
+        "responses": {
+          "200": {
+            "description": "Removed"
+          }
+        }
+      }
+    },
+    "/admin/categories/{id}/image": {
+      "post": {
+        "summary": "Upload a category image (MFA super admin)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": ["image"],
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Image saved"
+          }
+        }
+      },
+      "get": {
+        "summary": "Preview category image (MFA super admin)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JPEG image"
+          },
+          "403": {
+            "description": "Not a super admin"
+          },
+          "404": {
+            "description": "Category or image missing"
+          }
+        }
+      }
+    },
+    "/categories/{id}/image": {
+      "get": {
+        "summary": "Active category image",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JPEG image"
+          },
+          "404": {
+            "description": "Category or image unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -31596,6 +31789,24 @@
           },
           "cover_alt_text": {
             "type": ["string", "null"]
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "url", "alt_text"],
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "alt_text": {
+                  "type": ["string", "null"]
+                }
+              }
+            }
           }
         },
         "required": [
@@ -32599,6 +32810,9 @@
           },
           "alt_text": {
             "type": ["string", "null"]
+          },
+          "original_extension": {
+            "type": ["string", "null"]
           }
         },
         "required": [
@@ -33047,7 +33261,14 @@
           },
           "kind": {
             "type": "string",
-            "enum": ["master", "rights", "print", "print_cover", "cover"]
+            "enum": [
+              "master",
+              "rights",
+              "print",
+              "print_cover",
+              "cover",
+              "gallery"
+            ]
           },
           "filename": {
             "type": "string"
@@ -33067,6 +33288,10 @@
           "alt_text": {
             "type": "string",
             "maxLength": 250
+          },
+          "replace_file_id": {
+            "type": ["integer", "null"],
+            "description": "Optional existing file to replace; include the same value in the multipart upload body."
           }
         },
         "required": [
@@ -37291,6 +37516,93 @@
           }
         },
         "required": ["banners", "collections", "campaigns"]
+      },
+      "Category": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "description",
+          "icon",
+          "image_url",
+          "sort_order",
+          "active",
+          "show_on_home"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "description": {
+            "type": ["string", "null"]
+          },
+          "icon": {
+            "type": "string",
+            "enum": ["book", "star", "sun", "gift", "leaf", "tag"]
+          },
+          "image_url": {
+            "type": ["string", "null"]
+          },
+          "sort_order": {
+            "type": "integer"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "show_on_home": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CategoryInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "slug",
+          "icon",
+          "sort_order",
+          "active",
+          "show_on_home"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "description": {
+            "type": ["string", "null"],
+            "maxLength": 250
+          },
+          "icon": {
+            "type": "string",
+            "enum": ["book", "star", "sun", "gift", "leaf", "tag"]
+          },
+          "sort_order": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "show_on_home": {
+            "type": "boolean"
+          },
+          "remove_image": {
+            "type": "boolean"
+          }
+        }
       }
     },
     "securitySchemes": {

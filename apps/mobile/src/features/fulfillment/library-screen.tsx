@@ -501,47 +501,7 @@ export function LibraryScreen({ id }: { id?: number }) {
           )}
         </View>
       </ScrollView>
-      <View
-        style={[s.nav, { paddingBottom: Math.max(insets.bottom, 10) }]}
-        accessibilityRole="tablist"
-        accessibilityLabel="Main navigation"
-      >
-        {(
-          [
-            { label: "Home", icon: "home", href: "/shop" },
-            { label: "Explore", icon: "search", href: "/shop/search" },
-            { label: "Bag", icon: "bag", href: "/shop/cart" },
-            { label: "Library", icon: "book", href: "/account/library" },
-            {
-              label: "Profile",
-              icon: "user",
-              href: token ? "/account" : "/login",
-            },
-          ] as const
-        ).map((item) => (
-          <Pressable
-            key={item.label}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: item.icon === "book" }}
-            onPress={() => {
-              if (item.icon !== "book") router.push(item.href);
-            }}
-            style={s.navItem}
-          >
-            <HomeIcon
-              name={item.icon}
-              size={25}
-              color={item.icon === "book" ? "#008779" : "#647d87"}
-              filled={item.icon === "book"}
-            />
-            <Text
-              style={[s.navText, item.icon === "book" && { color: "#008173" }]}
-            >
-              {item.label}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+
       <Modal
         visible={!!selected || filters}
         transparent

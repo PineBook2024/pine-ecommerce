@@ -7,6 +7,7 @@ use App\Shared\Audit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class RevisionService
@@ -25,7 +26,7 @@ class RevisionService
             return (array) $e;
         })->all();
         $rights = DB::table('rights_grants')->where('seller_listing_id', $listing->id)->get(['id', 'edition_id', 'territory', 'format_right', 'valid_from', 'valid_until', 'status', 'declaration_version', 'right_type'])->map(fn ($v) => (array) $v)->all();
-        $files = DB::table('edition_files')->whereIn('edition_id', array_column($editions, 'id'))->get(['id', 'edition_id', 'file_role', 'version', 'mime', 'size', 'scanning_status', 'validation_status', 'alt_text'])->map(fn ($v) => (array) $v)->all();
+        $files = DB::table('edition_files')->whereIn('edition_id', array_column($editions, 'id'))->get(['id', 'edition_id', 'file_role', 'version', 'mime', 'size', 'scanning_status', 'validation_status', 'alt_text', 'original_extension'])->map(fn ($v) => (array) $v)->all();
 
         return ['book' => array_intersect_key($book, array_flip(['id', 'title', 'subtitle', 'synopsis', 'language', 'slug', 'publisher_id', 'cover_url'])), 'contributors' => $contributors, 'category_ids' => DB::table('book_categories')->where('book_id', $listing->book_id)->pluck('category_id')->all(), 'editions' => $editions, 'rights' => $rights, 'file_ids' => array_column($files, 'id'), 'legacy_import' => true];
     }
@@ -79,7 +80,7 @@ class RevisionService
 
     public function bookRules(bool $creating = false): array
     {
-        return ['title' => ($creating ? 'required' : 'sometimes|required').'|string|max:200', 'synopsis' => ($creating ? 'required' : 'sometimes|required').'|string|max:20000', 'subtitle' => 'nullable|string|max:200', 'language' => 'sometimes|in:'.implode(',', self::LANGUAGES), 'publisher_id' => 'nullable|exists:publishers,id', 'author' => ($creating ? 'required_without:contributors' : 'sometimes').'|string|max:120', 'category_ids' => 'sometimes|array|max:20', 'category_ids.*' => 'integer|exists:categories,id', 'category_id' => 'nullable|integer|exists:categories,id', 'contributors' => 'sometimes|array|min:1|max:30', 'contributors.*.name' => 'required|string|max:120', 'contributors.*.role' => 'required|in:author,editor,translator,narrator,illustrator'];
+        return ['title' => ($creating ? 'required' : 'sometimes|required').'|string|max:200', 'synopsis' => ($creating ? 'required' : 'sometimes|required').'|string|max:20000', 'subtitle' => 'nullable|string|max:200', 'language' => 'sometimes|in:'.implode(',', self::LANGUAGES), 'publisher_id' => 'nullable|exists:publishers,id', 'author' => ($creating ? 'required_without:contributors' : 'sometimes').'|string|max:120', 'category_ids' => 'sometimes|array|max:20', 'category_ids.*' => ['integer', Rule::exists('categories', 'id')->where('active', true)->whereNull('deleted_at')], 'category_id' => 'nullable|integer|exists:categories,id', 'contributors' => 'sometimes|array|min:1|max:30', 'contributors.*.name' => 'required|string|max:120', 'contributors.*.role' => 'required|in:author,editor,translator,narrator,illustrator'];
     }
 
     public function updateMetadata(array $snapshot, array $data): array
@@ -140,7 +141,7 @@ class RevisionService
 
     public function files(array $snapshot): array
     {
-        return DB::table('edition_files')->whereIn('id', $snapshot['file_ids'] ?? [])->get(['id', 'edition_id', 'file_role', 'version', 'mime', 'size', 'hash', 'scanning_status', 'validation_status', 'alt_text'])->map(fn ($f) => (array) $f)->all();
+        return DB::table('edition_files')->whereIn('id', $snapshot['file_ids'] ?? [])->get(['id', 'edition_id', 'file_role', 'version', 'mime', 'size', 'hash', 'scanning_status', 'validation_status', 'alt_text', 'original_extension'])->map(fn ($f) => (array) $f)->all();
     }
 
     public function issues(array $snapshot, ?array $editionIds = null): array
@@ -158,6 +159,11 @@ class RevisionService
             $issues['editions'][] = 'Add at least one edition.';
         }
         $files = $this->files($snapshot);
+        foreach ($files as $file) {
+            if ($file['file_role'] === 'gallery' && ($file['scanning_status'] !== 'clean' || $file['validation_status'] !== 'validated')) {
+                $issues['gallery'][] = 'All product images must pass scanning before submission. Remove or replace rejected images.';
+            }
+        }
         $validFiles = array_filter($files, fn ($f) => $f['scanning_status'] === 'clean' && ($f['validation_status'] === null || $f['validation_status'] === 'validated'));
         if (! array_filter($validFiles, fn ($f) => $f['file_role'] === 'cover')) {
             $issues['cover'][] = 'Upload a validated cover with alt text.';

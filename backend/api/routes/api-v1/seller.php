@@ -38,6 +38,8 @@ Route::prefix('seller')->middleware(['auth:sanctum', 'throttle:90,1'])->group(fu
         Route::get('books/{id}/validation', [Workflow::class, 'validation'])->whereNumber('id');
         Route::get('books/{id}/reviews', [Workflow::class, 'reviews'])->whereNumber('id');
         Route::delete('books/{id}', [Workflow::class, 'archive'])->whereNumber('id');
+        Route::get('files/{id}/preview', fn (Request $r, int $id) => app(CatalogUploads::class)->preview($r, $id))->whereNumber('id');
+        Route::delete('files/{id}', fn (Request $r, int $id) => app(CatalogUploads::class)->remove($r, $id))->whereNumber('id');
         Route::post('files/upload-intents', fn (Request $r) => app(CatalogUploads::class)->intent($r))->middleware('throttle:catalog-upload');
         Route::post('files/{id}/upload', fn (Request $r, string $id) => app(CatalogUploads::class)->upload($r, $id))->name('catalog.upload');
         Route::post('files/{id}/complete', fn (Request $r, int $id) => app(CatalogUploads::class)->complete($r, $id))->whereNumber('id');

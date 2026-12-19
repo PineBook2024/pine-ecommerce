@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController as Admin;
 use App\Http\Controllers\CatalogWorkflowController as Workflow;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\IdentityAccessController;
 use App\Http\Controllers\OperationsController;
 use App\Modules\Content\Controllers\ContentController;
@@ -18,6 +19,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->middleware(['auth:sanctum', 'throttle:90,1', 'privileged:operations.read'])->group(function () {
     Route::middleware('privileged:cms.manage')->group(function () {
+        Route::get('categories', [CategoryController::class, 'index']);
+        Route::post('categories', [CategoryController::class, 'save']);
+        Route::patch('categories/{id}', [CategoryController::class, 'save'])->whereNumber('id');
+        Route::delete('categories/{id}', [CategoryController::class, 'remove'])->whereNumber('id');
+        Route::get('categories/{id}/image', [CategoryController::class, 'adminImage'])->whereNumber('id');
+        Route::post('categories/{id}/image', [CategoryController::class, 'uploadImage'])->whereNumber('id');
         $c = ContentController::class;
         Route::get('content/pages', [$c, 'index']);
         Route::get('content/pages/{id}', [$c, 'show'])->whereNumber('id');

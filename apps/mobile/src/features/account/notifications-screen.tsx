@@ -247,7 +247,7 @@ export function NotificationsScreen() {
             <HomeIcon name="back" color="#fffef2" size={25} />
           </Pressable>
           <Text accessibilityRole="header" style={s.title}>
-            Notifications
+            Notifications{unread ? ` (${unread})` : ""}
           </Text>
           <Text style={s.subtitle}>
             Stay updated with your books,{"\n"}orders and more.
@@ -409,56 +409,6 @@ export function NotificationsScreen() {
           </View>
         </View>
       </ScrollView>
-      <View
-        style={[s.nav, { paddingBottom: Math.max(insets.bottom, 10) }]}
-        accessibilityRole="tablist"
-        accessibilityLabel="Main navigation"
-      >
-        {(
-          [
-            { label: "Home", icon: "home", href: "/shop" },
-            { label: "Explore", icon: "search", href: "/shop/search" },
-            { label: "Bag", icon: "bag", href: "/shop/cart" },
-            { label: "Library", icon: "book", href: "/account/library" },
-            {
-              label: "Notifications",
-              icon: "bell",
-              href: "/account/notifications",
-            },
-          ] as const
-        ).map((item) => (
-          <Pressable
-            key={item.label}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: item.icon === "bell" }}
-            onPress={() => {
-              if (item.icon !== "bell") router.push(item.href);
-            }}
-            style={s.navItem}
-          >
-            <View>
-              <HomeIcon
-                name={item.icon}
-                size={25}
-                color={item.icon === "bell" ? "#008679" : "#647f89"}
-                filled={item.icon === "bell"}
-              />
-              {item.icon === "bell" && unread > 0 ? (
-                <View style={s.badge}>
-                  <Text style={s.badgeText}>
-                    {unread > 99 ? "99+" : unread}
-                  </Text>
-                </View>
-              ) : null}
-            </View>
-            <Text
-              style={[s.navText, item.icon === "bell" && { color: "#00776b" }]}
-            >
-              {item.label}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
     </View>
   );
 }

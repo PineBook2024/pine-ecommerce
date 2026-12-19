@@ -486,16 +486,16 @@ body:has(.pine-site-header) {
   color: #647982;
 }
 
-.pine-category-6 {
+.pine-category-sale {
   background: linear-gradient(130deg, #c8604a, #ac2d34);
   color: #fff;
 }
 
-.pine-category-6 small {
+.pine-category-sale small {
   color: #fff1dc;
 }
 
-.pine-category-6 b {
+.pine-category-sale b {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -2306,11 +2306,11 @@ html[data-theme="dark"] .pine-category small {
   color: #c2c2c2;
 }
 
-html[data-theme="dark"] .pine-category-6 {
+html[data-theme="dark"] .pine-category-sale {
   background: linear-gradient(130deg, #505050, #2e2e2e);
 }
 
-html[data-theme="dark"] .pine-category-6 small {
+html[data-theme="dark"] .pine-category-sale small {
   color: #dcdcdc;
 }
 

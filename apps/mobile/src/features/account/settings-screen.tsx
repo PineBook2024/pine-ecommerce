@@ -497,41 +497,7 @@ export function SettingsScreen() {
           </Pressable>
         </Animated.View>
       </ScrollView>
-      <View
-        style={[s.nav, { paddingBottom: Math.max(insets.bottom, 10) }]}
-        accessibilityRole="tablist"
-        accessibilityLabel="Main navigation"
-      >
-        {(
-          [
-            { label: "Home", icon: "home", href: "/shop" },
-            { label: "Explore", icon: "search", href: "/shop/search" },
-            { label: "Bag", icon: "bag", href: "/shop/cart" },
-            { label: "Library", icon: "book", href: "/account/library" },
-            { label: "Profile", icon: "user", href: "/account" },
-          ] as const
-        ).map((item) => (
-          <Pressable
-            key={item.label}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: item.icon === "user" }}
-            onPress={() => router.push(item.href)}
-            style={s.navItem}
-          >
-            <HomeIcon
-              name={item.icon}
-              size={25}
-              color={item.icon === "user" ? p.accent : p.muted}
-              filled={item.icon === "user"}
-            />
-            <Text
-              style={[s.navText, item.icon === "user" && { color: p.accent }]}
-            >
-              {item.label}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+
       <Modal
         visible={!!panel}
         transparent

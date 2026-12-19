@@ -6,15 +6,38 @@ import type { Book } from "@books/api-client";
 import { ReferenceCover, referenceCovers } from "../home/reference-cover";
 import { ShopIcon } from "../home/icon";
 
-const views = [
-  "Front cover",
-  "Angled cover",
-  "Cover detail",
-  "Reading setting",
-];
 export function ProductGallery({ book }: { book: Book }) {
   const [active, setActive] = useState(0);
-  function artwork(thumbnail = false) {
+  const images = [
+    ...(book.cover_url
+      ? [
+          {
+            id: 0,
+            url: book.cover_url,
+            alt_text: book.cover_alt_text ?? "Front cover",
+          },
+        ]
+      : []),
+    ...(book.images ?? []),
+  ];
+  const views = images.length
+    ? images.map((image) => image.alt_text || book.title)
+    : ["Front cover"];
+  const selected = Math.min(active, views.length - 1);
+  function artwork(thumbnail = false, index = selected) {
+    if (images[index])
+      return (
+        <div className="pine-uploaded-gallery-image">
+          <Image
+            src={images[index].url}
+            alt={thumbnail ? "" : (images[index].alt_text ?? book.title)}
+            width={900}
+            height={1000}
+            unoptimized
+            priority={!thumbnail}
+          />
+        </div>
+      );
     return (
       <div
         role={thumbnail ? undefined : "img"}
@@ -61,13 +84,13 @@ export function ProductGallery({ book }: { book: Book }) {
         {views.map((view, index) => (
           <AnimateButton
             type="button"
-            key={view}
+            key={index}
             aria-label={view}
-            aria-pressed={index === active}
+            aria-pressed={index === selected}
             onClick={() => setActive(index)}
           >
             <span className={`pine-gallery-thumb-view thumb-${index}`}>
-              {artwork(true)}
+              {artwork(true, index)}
             </span>
           </AnimateButton>
         ))}
@@ -78,6 +101,7 @@ export function ProductGallery({ book }: { book: Book }) {
           <AnimateButton
             type="button"
             className="pine-gallery-prev"
+            hidden={views.length < 2}
             aria-label="Previous product image"
             onClick={() =>
               setActive((value) => (value + views.length - 1) % views.length)
@@ -88,6 +112,7 @@ export function ProductGallery({ book }: { book: Book }) {
           <AnimateButton
             type="button"
             className="pine-gallery-next"
+            hidden={views.length < 2}
             aria-label="Next product image"
             onClick={() => setActive((value) => (value + 1) % views.length)}
           >
@@ -96,7 +121,10 @@ export function ProductGallery({ book }: { book: Book }) {
         </div>
         <div className="pine-gallery-dots" aria-hidden="true">
           {views.map((view, index) => (
-            <span key={view} className={index === active ? "is-active" : ""} />
+            <span
+              key={view}
+              className={index === selected ? "is-active" : ""}
+            />
           ))}
         </div>
       </div>

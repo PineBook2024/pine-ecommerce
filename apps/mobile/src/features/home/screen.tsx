@@ -44,7 +44,14 @@ import { HomeIcon, type HomeIconName } from "./icon";
 import { ShelfSlider } from "./shelf-slider";
 import { ProductActions, ProductActionsProvider } from "./product-actions";
 
-type Category = { id: number; name: string; slug: string };
+type Category = {
+  id: number;
+  name: string;
+  slug: string;
+  icon?: HomeIconName;
+  image_url?: string | null;
+  show_on_home?: boolean;
+};
 type Banner = { key: string; title: string; body: string; href: string };
 const editorial: Banner[] = [
   {
@@ -302,7 +309,8 @@ function HomeContent({ explore = false }: { explore?: boolean }) {
   const categories = useQuery({
     queryKey: ["categories"],
     queryFn: () => api<{ data: Category[] }>("categories"),
-    staleTime: 60000,
+    staleTime: 30000,
+    refetchInterval: 30000,
   });
   const home = useQuery({
     queryKey: ["public-home", territory, currency],
@@ -567,7 +575,7 @@ function HomeContent({ explore = false }: { explore?: boolean }) {
                 </Pressable>
               ) : null}
               {(categories.data?.data ?? [])
-                .slice(0, explore ? 4 : 5)
+                .filter((item) => explore || item.show_on_home !== false)
                 .map((item, index) => (
                   <Pressable
                     key={item.id}
@@ -589,15 +597,24 @@ function HomeContent({ explore = false }: { explore?: boolean }) {
                           styles.categoryActive,
                       ]}
                     >
-                      <HomeIcon
-                        name={categoryIcons[item.slug] ?? "book"}
-                        color={
-                          (explore ? category === item.slug : index === 0)
-                            ? "#fff"
-                            : "#00665f"
-                        }
-                        size={25}
-                      />
+                      {item.image_url ? (
+                        <Image
+                          source={{ uri: item.image_url }}
+                          contentFit="cover"
+                          style={{ width: 44, height: 44, borderRadius: 22 }}
+                          accessible={false}
+                        />
+                      ) : (
+                        <HomeIcon
+                          name={item.icon ?? categoryIcons[item.slug] ?? "book"}
+                          color={
+                            (explore ? category === item.slug : index === 0)
+                              ? "#fff"
+                              : "#00665f"
+                          }
+                          size={25}
+                        />
+                      )}
                     </View>
                     <Text
                       style={[
@@ -773,7 +790,7 @@ function HomeContent({ explore = false }: { explore?: boolean }) {
                       />
                       <View style={{ zIndex: 1 }}>
                         <HomeIcon
-                          name={categoryIcons[item.slug] ?? "book"}
+                          name={item.icon ?? categoryIcons[item.slug] ?? "book"}
                           color="#fff"
                           size={25}
                         />
@@ -1086,61 +1103,6 @@ function HomeContent({ explore = false }: { explore?: boolean }) {
             ) : null}
           </Animated.View>
         </ScrollView>
-        <View
-          accessibilityRole="tablist"
-          accessibilityLabel="Main navigation"
-          style={[styles.nav, { paddingBottom: Math.max(insets.bottom, 10) }]}
-        >
-          {(
-            [
-              { label: "Home", icon: "home", href: "/shop", active: !explore },
-              {
-                label: "Explore",
-                icon: "search",
-                href: "/shop/search",
-                active: explore,
-              },
-              { label: "Bag", icon: "bag", href: "/shop/cart", active: false },
-              {
-                label: "Library",
-                icon: "book",
-                href: "/shop/library",
-                active: false,
-              },
-              {
-                label: "Profile",
-                icon: "user",
-                href: token ? "/account" : "/login",
-                active: false,
-              },
-            ] as const
-          ).map((item) => (
-            <Pressable
-              key={item.label}
-              accessibilityRole="tab"
-              accessibilityLabel={item.label}
-              accessibilityState={{ selected: item.active }}
-              aria-selected={item.active}
-              onPress={() => {
-                if (!item.active) router.push(item.href);
-              }}
-              style={({ pressed }) => [
-                styles.navItem,
-                pressed && { opacity: 0.6, transform: [{ scale: 0.96 }] },
-              ]}
-            >
-              <HomeIcon
-                name={item.icon}
-                color={item.active ? "#008377" : "#6d878d"}
-                filled={item.active && item.icon === "home"}
-                size={26}
-              />
-              <Text style={[styles.navLabel, item.active && styles.navActive]}>
-                {item.label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
       </View>
       <Modal
         visible={filters}

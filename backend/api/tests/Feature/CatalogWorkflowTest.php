@@ -68,11 +68,11 @@ class CatalogWorkflowTest extends TestCase
         return $this->postJson('/api/v1/seller/books/'.$listing.'/editions', ['version' => $this->version($listing), 'format' => $format, ...$extra])->assertOk()->json('data.edition_id');
     }
 
-    private function upload(int $listing, int $edition, string $kind, ?UploadedFile $file = null, string $verdict = 'clean'): int
+    private function upload(int $listing, int $edition, string $kind, ?UploadedFile $file = null, string $verdict = 'clean', ?int $replaceId = null): int
     {
-        $file ??= $kind === 'cover' ? UploadedFile::fake()->image('cover.jpg', 600, 900) : UploadedFile::fake()->createWithContent('master.pdf', "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\n%%EOF");
-        $intent = $this->postJson('/api/v1/seller/files/upload-intents', ['edition_id' => $edition, 'kind' => $kind, 'filename' => $file->getClientOriginalName(), 'mime' => $file->getMimeType(), 'size_bytes' => $file->getSize(), 'hash_sha256' => hash_file('sha256', $file->getRealPath()), 'alt_text' => $kind === 'cover' ? 'Illustrated cover for the book' : null, 'version' => $this->version($listing)])->assertOk()->json('data');
-        $response = $this->post('/api/v1'.$intent['upload_path'], ['file' => $file], ['Accept' => 'application/json'])->assertOk();
+        $file ??= in_array($kind, ['cover', 'gallery'], true) ? UploadedFile::fake()->image('cover.jpg', 600, 900) : UploadedFile::fake()->createWithContent('master.pdf', "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\n%%EOF");
+        $intent = $this->postJson('/api/v1/seller/files/upload-intents', ['replace_file_id' => $replaceId, 'edition_id' => $edition, 'kind' => $kind, 'filename' => $file->getClientOriginalName(), 'mime' => $file->getMimeType(), 'size_bytes' => $file->getSize(), 'hash_sha256' => hash_file('sha256', $file->getRealPath()), 'alt_text' => in_array($kind, ['cover', 'gallery'], true) ? 'Illustrated cover for the book' : null, 'version' => $this->version($listing)])->assertOk()->json('data');
+        $response = $this->post('/api/v1'.$intent['upload_path'], ['file' => $file, 'replace_file_id' => $replaceId], ['Accept' => 'application/json'])->assertOk();
         $id = $response->json('data.id');
         $this->assertStringNotContainsString('private_storage_key', $response->getContent());
         $this->postJson('/api/v1/seller/files/'.$id.'/complete')->assertOk();
@@ -335,5 +335,60 @@ class CatalogWorkflowTest extends TestCase
         $submission = $this->submit($book['id']);
         $this->expectException(QueryException::class);
         DB::transaction(fn () => DB::table('book_submissions')->where('id', $submission)->update(['immutable_snapshot' => '{}']));
+    }
+
+    public function test_gallery_images_are_scanned_published_and_removed_only_from_the_working_revision(): void
+    {
+        $book = $this->prepared();
+        $first = $this->upload($book['id'], $book['edition'], 'gallery');
+        $second = $this->upload($book['id'], $book['edition'], 'gallery');
+        $this->getJson('/api/v1/seller/books/'.$book['id'])->assertOk()->assertJsonCount(4, 'data.files');
+        $this->get('/api/v1/seller/files/'.$first.'/preview')->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $submission = $this->submit($book['id']);
+        $this->deleteJson('/api/v1/seller/files/'.$second, ['version' => $this->version($book['id'])])->assertConflict();
+        $this->staff();
+        $this->approve($submission);
+        $public = $this->getJson('/api/v1/books/'.$book['slug'])->assertOk()->assertJsonCount(2, 'data.images');
+        $this->assertStringNotContainsString('private_storage_key', $public->getContent());
+        $bookId = DB::table('seller_listings')->find($book['id'])->book_id;
+        $this->get('/api/v1/books/'.$bookId.'/images/'.$first)->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->get('/api/v1/books/'.$bookId.'/images/'.$book['master'])->assertNotFound();
+        Sanctum::actingAs($this->owner);
+        $version = $this->version($book['id']);
+        $this->deleteJson('/api/v1/seller/files/'.$second, ['version' => $version - 1])->assertConflict();
+        $this->deleteJson('/api/v1/seller/files/'.$second, ['version' => $version])->assertOk();
+        $this->getJson('/api/v1/seller/books/'.$book['id'])->assertJsonCount(3, 'data.files');
+        $this->get('/api/v1/seller/files/'.$second.'/preview')->assertNotFound();
+        $this->getJson('/api/v1/books/'.$book['slug'])->assertOk()->assertJsonCount(2, 'data.images');
+        $next = $this->submit($book['id']);
+        $this->staff();
+        $this->approve($next);
+        $this->getJson('/api/v1/books/'.$book['slug'])->assertOk()->assertJsonCount(1, 'data.images');
+        $this->get('/api/v1/books/'.$bookId.'/images/'.$second)->assertNotFound();
+    }
+
+    public function test_file_preview_and_deletion_reject_foreign_owners_and_unscanned_files(): void
+    {
+        $book = $this->prepared();
+        DB::table('edition_files')->where('id', $book['master'])->update(['scanning_status' => 'pending', 'validation_status' => 'scanning']);
+        $this->getJson('/api/v1/seller/files/'.$book['master'].'/preview')->assertConflict();
+        $this->get('/api/v1/seller/files/'.$book['cover'].'/preview')->assertOk();
+        $this->seller();
+        $this->getJson('/api/v1/seller/files/'.$book['cover'].'/preview')->assertNotFound();
+        $this->deleteJson('/api/v1/seller/files/'.$book['cover'], ['version' => 0])->assertNotFound();
+    }
+
+    public function test_replacing_a_gallery_image_keeps_the_other_images_and_old_published_bytes(): void
+    {
+        $book = $this->prepared();
+        $first = $this->upload($book['id'], $book['edition'], 'gallery');
+        $second = $this->upload($book['id'], $book['edition'], 'gallery');
+        $replacement = $this->upload($book['id'], $book['edition'], 'gallery', null, 'clean', $first);
+        $ids = array_column($this->getJson('/api/v1/seller/books/'.$book['id'])->assertOk()->json('data.files'), 'id');
+        $this->assertNotContains($first, $ids);
+        $this->assertContains($second, $ids);
+        $this->assertContains($replacement, $ids);
+        Storage::disk('local')->assertExists(DB::table('edition_files')->where('id', $first)->value('private_storage_key'));
+        $this->get('/api/v1/seller/files/'.$replacement.'/preview')->assertOk();
     }
 }

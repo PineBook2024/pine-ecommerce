@@ -1,3 +1,4 @@
+import { MainNavigation } from "@/components/main-navigation";
 import { useEffect } from "react";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
@@ -62,31 +63,38 @@ export default function Layout() {
   return (
     <QueryClientProvider client={client}>
       <SafeAreaProvider>
-        <Stack
-          screenOptions={{
-            headerTitle: () => (
-              <View
-                style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-              >
-                <View style={{ width: 28, height: 34, overflow: "hidden" }}>
-                  <Image
-                    source={pineLogo}
-                    style={{ width: 78, height: 34 }}
-                    resizeMode="contain"
-                  />
-                </View>
-                <Text
-                  style={{ fontSize: 15, fontWeight: "700", color: "#fff8e9" }}
+        <View style={{ flex: 1 }}>
+          <Stack
+            screenOptions={{
+              headerTitle: () => (
+                <View
+                  style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
                 >
-                  Pine Book Publishing
-                </Text>
-              </View>
-            ),
-            headerStyle: { backgroundColor: "#182239" },
-            headerTintColor: "#fff8e9",
-            contentStyle: { backgroundColor: "#faf8f4" },
-          }}
-        />
+                  <View style={{ width: 28, height: 34, overflow: "hidden" }}>
+                    <Image
+                      source={pineLogo}
+                      style={{ width: 78, height: 34 }}
+                      resizeMode="contain"
+                    />
+                  </View>
+                  <Text
+                    style={{
+                      fontSize: 15,
+                      fontWeight: "700",
+                      color: "#fff8e9",
+                    }}
+                  >
+                    Pine Book Publishing
+                  </Text>
+                </View>
+              ),
+              headerStyle: { backgroundColor: "#182239" },
+              headerTintColor: "#fff8e9",
+              contentStyle: { backgroundColor: "#faf8f4" },
+            }}
+          />
+        </View>
+        <MainNavigation />
       </SafeAreaProvider>
     </QueryClientProvider>
   );

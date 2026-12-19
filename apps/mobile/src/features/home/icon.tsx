@@ -2,6 +2,8 @@ import { Platform } from "react-native";
 import { SvgXml } from "react-native-svg";
 
 const paths = {
+  star: "m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z",
+  gift: "M3 8h18v5H3Zm2 5v9h14v-9M12 8v14m0-14C3 8 4 1 8 3l4 5Zm0 0c9 0 8-7 4-5l-4 5Z",
   sun: "M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8ZM12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2",
   moon: "M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z",
   monitor: "M2 3h20v14H2ZM12 17v4m-5 0h10",

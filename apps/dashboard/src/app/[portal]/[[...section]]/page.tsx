@@ -1,3 +1,4 @@
+import { AdminCategories } from "@/components/admin/categories";
 import {
   AdvancedReport,
   OperationsWorkspace,
@@ -30,6 +31,7 @@ export default async function Page({
   const { portal, section = [] } = await params;
   const [view = "dashboard", id] = section;
   const admin = portal === "admin";
+  if (admin && view === "categories") return <AdminCategories />;
   if (!admin && view === "settings") return <SellerSettings />;
   if (!admin && view === "dashboard")
     return <SellerOverview query={await searchParams} />;

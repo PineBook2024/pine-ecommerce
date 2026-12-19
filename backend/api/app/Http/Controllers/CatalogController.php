@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Modules\Catalog\Services\CatalogService;
 use App\Modules\Catalog\Services\RevisionService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -47,7 +48,7 @@ class CatalogController extends Controller
             }
         }
         if (! empty($data['category'])) {
-            $query->whereExists(fn ($q) => $q->selectRaw('1')->from('book_categories')->join('categories', 'categories.id', '=', 'book_categories.category_id')->whereColumn('book_id', 'books.id')->where('categories.slug', $data['category'])->where('categories.active', true));
+            $query->whereExists(fn ($q) => $q->selectRaw('1')->from('book_categories')->join('categories', 'categories.id', '=', 'book_categories.category_id')->whereColumn('book_id', 'books.id')->where('categories.slug', $data['category'])->where('categories.active', true)->whereNull('categories.deleted_at'));
         }
         if (! empty($data['format'])) {
             $query->whereExists(fn ($q) => $q->selectRaw('1')->from('editions')->join('skus', 'skus.edition_id', '=', 'editions.id')->join('seller_listings', 'seller_listings.id', '=', 'skus.listing_id')->join('sellers', 'sellers.id', '=', 'seller_listings.seller_id')->whereColumn('editions.book_id', 'books.id')->where('editions.edition_format', $data['format'])->where('skus.active', true)->whereNotIn('seller_listings.status', ['suspended', 'archived'])->where(fn ($q) => $q->whereNotNull('seller_listings.active_revision_id')->orWhere('seller_listings.status', 'approved'))->whereIn('editions.status', ['approved', 'published'])->where('sellers.status', 'approved')->whereExists(fn ($r) => $r->selectRaw('1')->from('rights_grants')->whereColumn('seller_listing_id', 'seller_listings.id')->whereColumn('rights_grants.edition_id', 'editions.id')->where('territory', $data['territory'] ?? 'US')->where('status', 'accepted')->whereDate('valid_from', '<=', today())->where(fn ($q) => $q->whereNull('valid_until')->orWhereDate('valid_until', '>=', today()))));
@@ -79,6 +80,7 @@ class CatalogController extends Controller
             $book->cover_url = null;
         }
         $book->cover_alt_text = $cover?->alt_text;
+        $book->images = $snapshot ? $this->galleryFiles($snapshot)->map(fn ($file) => ['id' => $file->id, 'url' => rtrim(config('app.url'), '/').'/api/v1/books/'.$book->id.'/images/'.$file->id, 'alt_text' => $file->alt_text])->values()->all() : [];
         $book->authors = DB::table('authors')->join('book_contributors', 'authors.id', '=', 'book_contributors.author_id')->where('book_id', $book->id)->orderBy('sort_order')->get(['authors.id', 'name', 'slug', 'book_contributors.contributor_role as role']);
         $book->editions = $this->catalog->editions($book->id, $currency, $territory);
 
@@ -103,9 +105,11 @@ class CatalogController extends Controller
         return ['data' => $this->catalog->editions($book->id, $request->query('currency', 'USD'), $request->query('territory', 'US'))];
     }
 
-    public function categories(): array
+    public function categories(Request $request): array
     {
-        return ['data' => DB::table('categories')->where('active', true)->orderBy('sort_order')->orderBy('id')->get()];
+        $request->validate(['home' => 'sometimes|boolean']);
+
+        return ['data' => DB::table('categories')->where('active', true)->whereNull('deleted_at')->when($request->boolean('home'), fn ($query) => $query->where('show_on_home', true))->orderBy('sort_order')->orderBy('id')->get()->map(fn ($category) => CategoryController::present($category))];
     }
 
     public function cover(int $id): StreamedResponse
@@ -114,6 +118,23 @@ class CatalogController extends Controller
         $snapshot = app(RevisionService::class)->publicSnapshot($id);
         abort_unless($snapshot, 404);
         $file = DB::table('edition_files')->whereIn('id', $snapshot['file_ids'])->where('file_role', 'cover')->where('scanning_status', 'clean')->whereNotNull('cover_derivative_key')->orderByDesc('id')->first() ?? abort(404);
+
+        return Storage::disk(config('marketplace.private_disk'))->response($file->cover_derivative_key, null, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+    }
+
+    private function galleryFiles(array $snapshot): Collection
+    {
+        $editions = array_column(array_filter($snapshot['editions'], fn ($edition) => ($edition['status'] ?? '') === 'approved'), 'id');
+
+        return DB::table('edition_files')->whereIn('id', $snapshot['file_ids'])->whereIn('edition_id', $editions)->where('file_role', 'gallery')->where('scanning_status', 'clean')->where('validation_status', 'validated')->whereNotNull('cover_derivative_key')->orderBy('id')->get(['id', 'alt_text', 'cover_derivative_key']);
+    }
+
+    public function image(int $id, int $fileId): StreamedResponse
+    {
+        abort_unless($this->catalog->publicQuery()->where('books.id', $id)->exists(), 404);
+        $snapshot = app(RevisionService::class)->publicSnapshot($id);
+        abort_unless($snapshot, 404);
+        $file = $this->galleryFiles($snapshot)->firstWhere('id', $fileId) ?? abort(404);
 
         return Storage::disk(config('marketplace.private_disk'))->response($file->cover_derivative_key, null, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }

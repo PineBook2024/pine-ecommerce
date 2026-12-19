@@ -1,4 +1,5 @@
 import type { components } from "@books/api-contract";
+export type Category = components["schemas"]["Category"];
 export type Book = components["schemas"]["Book"];
 export { referenceCovers } from "./catalog-presentation";
 export type Edition = components["schemas"]["Edition"];

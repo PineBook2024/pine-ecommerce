@@ -22,6 +22,7 @@ const adminGroups = [
     icon: "book",
     links: [
       ["Book catalog", "catalog"],
+      ["Categories", "categories"],
       ["Book approvals", "book-approvals"],
       ["Pricing", "pricing"],
     ],

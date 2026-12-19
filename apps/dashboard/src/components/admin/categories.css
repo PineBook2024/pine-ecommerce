@@ -1,0 +1,221 @@
+.category-manager {
+  color: #153f39;
+  max-width: 1400px;
+  margin: auto;
+}
+.category-manager-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 26px;
+}
+.category-manager-header span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #508474;
+}
+.category-manager h1 {
+  font-size: 32px;
+  margin: 10px 0;
+}
+.category-manager-header p {
+  color: #72887f;
+  font-size: 14px;
+}
+.category-manager-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.category-manager-summary > div {
+  background: white;
+  border: 1px solid #dce8e1;
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.category-manager-summary strong {
+  font-size: 28px;
+}
+.category-manager-summary span {
+  font-size: 12px;
+  color: #70877e;
+}
+.category-manager-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.category-manager-toolbar label {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  width: min(440px, 100%);
+}
+.category-manager input:not([type="checkbox"]),
+.category-manager select,
+.category-manager textarea {
+  width: 100%;
+  border: 1px solid #d4e2d9;
+  background: #fbfdfa;
+  border-radius: 10px;
+  padding: 12px;
+  font: inherit;
+  color: #254a41;
+  min-width: 0;
+}
+.category-manager-table {
+  background: white;
+  border: 1px solid #dce8e1;
+  border-radius: 16px;
+  overflow-x: auto;
+}
+.category-manager table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.category-manager th {
+  background: #f4f8f4;
+  color: #738a7e;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  padding: 16px 20px;
+}
+.category-manager td {
+  padding: 18px 20px;
+  border-top: 1px solid #e8eee9;
+}
+.category-manager-identity {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 210px;
+}
+.category-manager-identity > img,
+.category-manager-placeholder {
+  width: 54px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.category-manager-placeholder {
+  display: grid;
+  place-items: center;
+  background: #e8f2e6;
+  color: #387c62;
+  font-size: 22px;
+}
+.category-manager-identity small {
+  display: block;
+  color: #7f9187;
+  font-size: 11px;
+  margin-top: 6px;
+  max-width: 280px;
+}
+.category-manager-status {
+  font-size: 10px;
+  white-space: nowrap;
+  background: #eee;
+  color: #777;
+  padding: 7px 10px;
+  border-radius: 20px;
+}
+.category-manager-status.is-active {
+  background: #e6f4e9;
+  color: #2c7658;
+}
+.category-manager-actions {
+  display: flex;
+  gap: 8px;
+}
+.category-manager .category-manager-delete {
+  color: #a34536;
+}
+.category-manager-notice {
+  padding: 15px;
+  border-radius: 12px;
+  background: #e5f1e7;
+  font-size: 13px;
+}
+.category-manager-empty {
+  text-align: center;
+  padding: 40px;
+  color: #71877c;
+}
+.category-manager-dialog {
+  width: min(650px, 94vw);
+  max-height: 90vh;
+  border: 1px solid #d7e5da;
+  border-radius: 20px;
+  padding: 28px;
+  color: #153f39;
+}
+.category-manager-dialog::backdrop {
+  background: #003f3588;
+}
+.category-manager-dialog header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.category-manager-dialog h2 {
+  margin: 0;
+  font-size: 25px;
+}
+.category-manager-dialog fieldset {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.category-manager-dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  min-width: 0;
+}
+.category-manager-dialog small {
+  color: #72877c;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.category-manager-wide {
+  grid-column: 1 / -1;
+}
+.category-manager-dialog .category-manager-check {
+  flex-direction: row;
+  align-items: center;
+}
+.category-manager-error {
+  color: #ab4436;
+  font-size: 13px;
+}
+@media (max-width: 650px) {
+  .category-manager-header {
+    align-items: start;
+    flex-direction: column;
+  }
+  .category-manager-summary {
+    gap: 8px;
+  }
+  .category-manager-summary > div {
+    padding: 14px;
+  }
+  .category-manager-dialog fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
