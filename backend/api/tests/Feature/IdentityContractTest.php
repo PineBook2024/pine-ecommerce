@@ -76,6 +76,9 @@ class IdentityContractTest extends TestCase
         foreach ($contract['paths'] as $path => $operations) {
             $example = preg_replace_callback('/\{(\w+)\}/', fn ($m) => $m[1] === 'provider' ? 'stripe' : (str_starts_with($path, '/checkout/') && $m[1] === 'id' ? '00000000-0000-4000-8000-000000000001' : (in_array($m[1], ['id', 'sku', 'fileId'], true) ? '1' : 'example')), $path);
             foreach (array_keys($operations) as $method) {
+                if (! in_array($method, ['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace'], true)) {
+                    continue;
+                }
                 $route = Route::getRoutes()->match(Request::create('/api/v1'.$example, strtoupper($method)));
                 $this->assertContains(strtoupper($method), $route->methods(), $method.' '.$path);
             }
