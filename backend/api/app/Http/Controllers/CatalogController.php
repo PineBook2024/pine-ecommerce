@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Modules\Catalog\Services\CatalogService;
 use App\Modules\Catalog\Services\RevisionService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -75,12 +74,11 @@ class CatalogController extends Controller
                 $book->$field = $snapshot['book'][$field] ?? null;
             }
         }
-        $cover = $snapshot ? DB::table('edition_files')->whereIn('id', $snapshot['file_ids'])->where('file_role', 'cover')->where('scanning_status', 'clean')->whereNotNull('cover_derivative_key')->orderByDesc('id')->first(['alt_text']) : null;
-        if (! $cover) {
-            $book->cover_url = null;
-        }
+        $media = app(RevisionService::class);
+        $cover = $media->publicImageFiles($book->id, 'cover')->last();
+        $book->cover_url = $cover ? rtrim(config('app.url'), '/').'/api/v1/books/'.$book->id.'/cover?v='.$cover->id : null;
         $book->cover_alt_text = $cover?->alt_text;
-        $book->images = $snapshot ? $this->galleryFiles($snapshot)->map(fn ($file) => ['id' => $file->id, 'url' => rtrim(config('app.url'), '/').'/api/v1/books/'.$book->id.'/images/'.$file->id, 'alt_text' => $file->alt_text])->values()->all() : [];
+        $book->images = $media->publicImageFiles($book->id, 'gallery')->map(fn ($file) => ['id' => $file->id, 'url' => rtrim(config('app.url'), '/').'/api/v1/books/'.$book->id.'/images/'.$file->id, 'alt_text' => $file->alt_text])->values()->all();
         $book->authors = DB::table('authors')->join('book_contributors', 'authors.id', '=', 'book_contributors.author_id')->where('book_id', $book->id)->orderBy('sort_order')->get(['authors.id', 'name', 'slug', 'book_contributors.contributor_role as role']);
         $book->editions = $this->catalog->editions($book->id, $currency, $territory);
 
@@ -115,26 +113,15 @@ class CatalogController extends Controller
     public function cover(int $id): StreamedResponse
     {
         abort_unless($this->catalog->publicQuery()->where('books.id', $id)->exists(), 404);
-        $snapshot = app(RevisionService::class)->publicSnapshot($id);
-        abort_unless($snapshot, 404);
-        $file = DB::table('edition_files')->whereIn('id', $snapshot['file_ids'])->where('file_role', 'cover')->where('scanning_status', 'clean')->whereNotNull('cover_derivative_key')->orderByDesc('id')->first() ?? abort(404);
+        $file = app(RevisionService::class)->publicImageFiles($id, 'cover')->last() ?? abort(404);
 
         return Storage::disk(config('marketplace.private_disk'))->response($file->cover_derivative_key, null, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
-    }
-
-    private function galleryFiles(array $snapshot): Collection
-    {
-        $editions = array_column(array_filter($snapshot['editions'], fn ($edition) => ($edition['status'] ?? '') === 'approved'), 'id');
-
-        return DB::table('edition_files')->whereIn('id', $snapshot['file_ids'])->whereIn('edition_id', $editions)->where('file_role', 'gallery')->where('scanning_status', 'clean')->where('validation_status', 'validated')->whereNotNull('cover_derivative_key')->orderBy('id')->get(['id', 'alt_text', 'cover_derivative_key']);
     }
 
     public function image(int $id, int $fileId): StreamedResponse
     {
         abort_unless($this->catalog->publicQuery()->where('books.id', $id)->exists(), 404);
-        $snapshot = app(RevisionService::class)->publicSnapshot($id);
-        abort_unless($snapshot, 404);
-        $file = $this->galleryFiles($snapshot)->firstWhere('id', $fileId) ?? abort(404);
+        $file = app(RevisionService::class)->publicImageFiles($id, 'gallery')->firstWhere('id', $fileId) ?? abort(404);
 
         return Storage::disk(config('marketplace.private_disk'))->response($file->cover_derivative_key, null, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }

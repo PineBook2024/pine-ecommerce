@@ -102,7 +102,7 @@ export function CatalogFiles({
   async function remove(file: BookFile) {
     if (
       !window.confirm(
-        `Remove ${roles[file.file_role] ?? file.file_role} v${file.version} from this draft? The published revision keeps its approved file until your changes are approved.`,
+        `Remove ${roles[file.file_role] ?? file.file_role} v${file.version} from this draft? ${["cover", "gallery"].includes(file.file_role) ? "It will be removed from the live product images immediately." : "The published book keeps its approved manuscript until the new revision is approved."}`,
       )
     )
       return;
@@ -127,6 +127,7 @@ export function CatalogFiles({
     const files = Array.from(form.getAll("file")) as File[];
     setBusy(true);
     let uploaded = 0;
+    const scanWarnings: string[] = [];
     try {
       if (!files.length || files.some((file) => !file.size))
         throw new Error("Choose a file first.");
@@ -174,13 +175,17 @@ export function CatalogFiles({
           { method: "POST", body },
         );
         version = result.data.version;
-        await request("/api", `seller/files/${result.data.id}/complete`, {
+        const completion = await request<{
+          data: { scan_error?: string | null };
+        }>("/api", `seller/files/${result.data.id}/complete`, {
           method: "POST",
         });
+        if (completion.data.scan_error)
+          scanWarnings.push(completion.data.scan_error);
         uploaded++;
       }
       setProgress(
-        `${uploaded} ${uploaded === 1 ? "file" : "files"} uploaded. Scanning is in progress; refresh to check previews.`,
+        `${uploaded} ${uploaded === 1 ? "file" : "files"} uploaded. ${scanWarnings.length ? scanWarnings.join(" ") : ["cover", "gallery"].includes(purpose) ? "Images are ready. Published books show them immediately; no approval is needed." : "Scanning is in progress; refresh to check previews."}`,
       );
       setSelected([]);
       formElement.reset();
@@ -193,9 +198,39 @@ export function CatalogFiles({
       setBusy(false);
     }
   }
+  async function retryScan(file: BookFile) {
+    setBusy(true);
+    try {
+      const result = await request<{ data: { scan_error?: string | null } }>(
+        "/api",
+        `seller/files/${file.id}/complete`,
+        { method: "POST" },
+      );
+      onError(
+        result.data.scan_error ??
+          "Scan complete. Validated images are now visible on the published product.",
+      );
+      await onSaved();
+    } catch (error) {
+      onError(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  }
   function actions(file: BookFile) {
     return (
       <div className="studio-file-actions">
+        {["cover", "gallery"].includes(file.file_role) &&
+        !isReady(file) &&
+        ["pending", "failed"].includes(file.scanning_status) ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => void retryScan(file)}
+          >
+            Retry scan
+          </Button>
+        ) : null}
         <Button
           type="button"
           variant="outline"
@@ -289,7 +324,9 @@ export function CatalogFiles({
               </span>
               {!isReady(file) ? (
                 <small>
-                  Preview becomes available after a successful scan.
+                  {file.validation_status === "rejected"
+                    ? "This file was rejected. Use Edit / replace to upload a corrected file. Covers must show the full front cover, not a thin spine."
+                    : "Preview becomes available after scanning. Cover and product images go live automatically. Use Retry scan if processing is stuck."}
                 </small>
               ) : null}
             </div>
@@ -312,7 +349,8 @@ export function CatalogFiles({
           </h2>
           <p>
             Add real photos, back covers or inside-page previews. Images appear
-            on the product page after review.
+            on published product pages as soon as scanning finishes. No manual
+            approval is needed.
           </p>
         </div>
         <Button

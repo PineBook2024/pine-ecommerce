@@ -15380,9 +15380,9 @@
     "/seller/files/{id}/complete": {
       "post": {
         "operationId": "post__seller_files__id__complete",
-        "summary": "Queue validation/scanning; idempotent",
+        "summary": "Scan images inline with retry support; queue document validation",
         "tags": ["catalog-phase-three"],
-        "description": "Approved active verified seller membership; IDs scoped to selected seller. Mutations require current version; stale or locked revisions return 409.",
+        "description": "Seller-owned current revision files only. Images become public on already published books after a clean scan, without manual revision approval. Scanner outages leave images private and return scan_error for retry.",
         "security": [
           {
             "bearerAuth": []
@@ -15417,6 +15417,12 @@
                         },
                         "validation_status": {
                           "type": "string"
+                        },
+                        "scanning_status": {
+                          "type": "string"
+                        },
+                        "scan_error": {
+                          "type": ["string", "null"]
                         }
                       },
                       "required": ["id", "validation_status"]
@@ -31421,7 +31427,7 @@
     },
     "/books/{id}/images/{fileId}": {
       "get": {
-        "summary": "Serve a scanned gallery image from the approved revision",
+        "summary": "Serve a clean current product gallery image without manual revision approval",
         "parameters": [
           {
             "name": "id",

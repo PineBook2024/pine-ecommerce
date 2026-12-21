@@ -33,7 +33,7 @@ class CatalogUploads
             $allowed = $this->allowed($edition['edition_format'], $data['file_role']);
             abort_unless(isset($allowed[$extension]) && in_array($data['mime'], $allowed[$extension], true), 422, 'Extension and MIME must match the upload purpose.');
             abort_if(in_array($data['file_role'], ['cover', 'gallery'], true) && $data['size_bytes'] > 10 * 1024 * 1024, 422, 'Cover images are limited to 10 MB.');
-            $listing = $this->revisions->save($listing, $snapshot, 'catalog.upload_initiated');
+            $listing = $this->saveFileRevision($listing, $snapshot, $data['file_role'], 'catalog.upload_initiated');
             $id = (string) Str::uuid();
             $expires = now()->addMinutes(15);
             DB::table('upload_intents')->insert(['id' => $id, 'seller_id' => $listing->seller_id, 'listing_id' => $listing->id, 'edition_id' => $edition['id'], 'revision_id' => $listing->working_revision_id, 'uploaded_by' => $request->user()->id, 'file_role' => $data['file_role'], 'storage_key' => 'catalog/'.$listing->seller_id.'/'.Str::uuid(), 'expected_size' => $data['size_bytes'], 'expected_hash' => $data['hash_sha256'], 'extension' => $extension, 'mime' => $data['mime'], 'alt_text' => isset($data['alt_text']) ? trim(strip_tags($data['alt_text'])) : null, 'expires_at' => $expires]);
@@ -121,6 +121,9 @@ class CatalogUploads
                 $dimensions = @getimagesize($file->getRealPath());
                 abort_unless($dimensions && $dimensions[0] >= 300 && $dimensions[1] >= 300 && $dimensions[0] <= 8000 && $dimensions[1] <= 8000 && $dimensions[0] * $dimensions[1] <= 32000000, 422, 'Cover dimensions must be 300�8000 pixels, at most 32 megapixels.');
             }
+            if ($intent->file_role === 'cover') {
+                abort_unless($dimensions[0] / $dimensions[1] >= 0.35, 422, 'Upload the full front cover, not a thin spine. Cover width must be at least 35% of its height.');
+            }
             $stream = fopen($file->getRealPath(), 'rb');
             try {
                 abort_unless(Storage::disk(config('marketplace.private_disk'))->put($intent->storage_key, $stream, ['visibility' => 'private']), 503);
@@ -133,7 +136,7 @@ class CatalogUploads
             $snapshot = $this->revisions->snapshot($listing);
             $snapshot['file_ids'] = array_values(array_filter($snapshot['file_ids'], fn ($existing) => $intent->file_role === 'gallery' ? $existing !== $replaceId : ! DB::table('edition_files')->where('id', $existing)->where('edition_id', $intent->edition_id)->where('file_role', $intent->file_role)->exists()));
             $snapshot['file_ids'][] = $fileId;
-            $listing = $this->revisions->save($listing, $snapshot, 'catalog.file_uploaded');
+            $listing = $this->saveFileRevision($listing, $snapshot, $intent->file_role, 'catalog.file_uploaded');
 
             return ['data' => ['id' => $fileId, 'validation_status' => 'uploaded', 'scanning_status' => 'pending', 'version' => $listing->lock_version]];
         });
@@ -141,19 +144,47 @@ class CatalogUploads
 
     public function complete(Request $request, int $id): array
     {
-        return DB::transaction(function () use ($request, $id) {
+        $image = DB::transaction(function () use ($request, $id) {
             $file = DB::table('edition_files')->where('id', $id)->where('listing_id', function ($q) use ($request, $id) {
                 $q->select('listing_id')->from('edition_files as owned_files')->join('seller_listings', 'seller_listings.id', '=', 'owned_files.listing_id')->where('owned_files.id', $id)->where('seller_listings.seller_id', $request->attributes->get('seller')->id);
             })->lockForUpdate()->first() ?? abort(404);
             $listing = $this->catalog->listing($request, $file->listing_id, true);
             abort_unless(in_array($id, $this->revisions->snapshot($listing)['file_ids'], true), 409, 'File is not part of the current revision.');
+            $image = in_array($file->file_role, ['cover', 'gallery'], true);
             if ($file->validation_status === 'uploaded') {
                 DB::table('edition_files')->where('id', $id)->update(['validation_status' => 'scanning']);
-                ScanEditionFile::dispatch($id)->afterCommit();
+                if (! $image) {
+                    ScanEditionFile::dispatch($id)->afterCommit();
+                }
             }
 
-            return ['data' => ['id' => $id, 'validation_status' => $file->validation_status === 'uploaded' ? 'scanning' : $file->validation_status]];
+            return $image;
         });
+        $scanError = null;
+        if ($image) {
+            try {
+                (new ScanEditionFile($id))->handle();
+            } catch (\Throwable $error) {
+                report($error);
+                if (config('queue.default') !== 'sync') {
+                    try {
+                        ScanEditionFile::dispatch($id)->delay(now()->addSeconds(30));
+                    } catch (\Throwable $queueError) {
+                        report($queueError);
+                    }
+                }
+                $scanError = 'Image uploaded, but processing is temporarily unavailable. Use Retry scan in a moment.';
+            }
+        }
+        $file = DB::table('edition_files')->find($id);
+        if ($image && $file->scanning_status === 'clean' && $file->validation_status === 'rejected') {
+            $scanError = 'This cover image is too narrow. Replace it with the full front cover, not a thin spine.';
+        }
+        if ($image && $file->scanning_status === 'infected') {
+            $scanError = 'This image failed scanning and will not be published. Replace it with a valid image.';
+        }
+
+        return ['data' => ['id' => $id, 'validation_status' => $file->validation_status, 'scanning_status' => $file->scanning_status, 'scan_error' => $scanError]];
     }
 
     public function preview(Request $request, int $id): StreamedResponse
@@ -184,9 +215,21 @@ class CatalogUploads
                     $right['evidence_file_id'] = null;
                 }
             }
-            $listing = $this->revisions->save($listing, $snapshot, 'catalog.file_removed');
+            $listing = $this->saveFileRevision($listing, $snapshot, $file->file_role, 'catalog.file_removed');
 
             return ['data' => ['id' => $id, 'version' => $listing->lock_version]];
         });
+    }
+
+    private function saveFileRevision(object $listing, array $snapshot, string $role, string $action): object
+    {
+        $status = $listing->status;
+        $updated = $this->revisions->save($listing, $snapshot, $action);
+        if (in_array($role, ['cover', 'gallery'], true) && $status === 'approved' && $updated->active_revision_id) {
+            DB::table('seller_listings')->where('id', $listing->id)->update(['status' => 'approved']);
+            $updated->status = 'approved';
+        }
+
+        return $updated;
     }
 }

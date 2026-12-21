@@ -1,5 +1,5 @@
 import { AnimateLink } from "@/components/ui/animated";
-import Image from "next/image";
+import { CardImages } from "./card-images";
 import Link from "next/link";
 import type { Book } from "@books/api-client";
 import { formatMoney } from "@books/validation";
@@ -110,6 +110,10 @@ export function BookCard({
           currency: edition?.currency ?? "USD",
         })
       : "");
+  const primaryUrl = book.cover_url ?? book.images?.[0]?.url;
+  const secondaryUrl = book.images?.find(
+    (image) => image.url !== primaryUrl,
+  )?.url;
   const rating = book.reviews?.length
     ? book.reviews.reduce((sum, r) => sum + r.stars, 0) / book.reviews.length
     : null;
@@ -121,29 +125,30 @@ export function BookCard({
         href={href}
         aria-label={"View " + book.title}
       >
-        {book.cover_url ? (
-          <Image
-            src={book.cover_url}
-            alt={book.cover_alt_text ?? book.title}
-            width={220}
-            height={330}
-            unoptimized
-            className="pine-book-cover"
-          />
-        ) : referenceCovers[book.slug] ? (
-          <ReferenceCover slug={book.slug} title={book.title} />
-        ) : (
-          <div className={`pine-designed-cover pine-cover-${book.id % 6}`}>
-            <span className="pine-cover-imprint">PINE BOOK PUBLISHING</span>
-            <div className="pine-cover-art" aria-hidden="true">
-              <i />
-              <i />
-              <i />
+        <CardImages
+          key={`${primaryUrl}-${secondaryUrl}`}
+          primary={
+            primaryUrl
+              ? { url: primaryUrl, alt: book.cover_alt_text ?? book.title }
+              : undefined
+          }
+          secondary={secondaryUrl}
+        >
+          {referenceCovers[book.slug] ? (
+            <ReferenceCover slug={book.slug} title={book.title} />
+          ) : (
+            <div className={`pine-designed-cover pine-cover-${book.id % 6}`}>
+              <span className="pine-cover-imprint">PINE BOOK PUBLISHING</span>
+              <div className="pine-cover-art" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </div>
+              <strong>{book.title}</strong>
+              <span>{book.authors.map((a) => a.name).join(", ")}</span>
             </div>
-            <strong>{book.title}</strong>
-            <span>{book.authors.map((a) => a.name).join(", ")}</span>
-          </div>
-        )}
+          )}
+        </CardImages>
       </Link>
       {heading ? (
         <h3 className="pine-card-title-heading">

@@ -75,8 +75,8 @@ class CatalogWorkflowTest extends TestCase
         $response = $this->post('/api/v1'.$intent['upload_path'], ['file' => $file, 'replace_file_id' => $replaceId], ['Accept' => 'application/json'])->assertOk();
         $id = $response->json('data.id');
         $this->assertStringNotContainsString('private_storage_key', $response->getContent());
-        $this->postJson('/api/v1/seller/files/'.$id.'/complete')->assertOk();
         $this->mock(MalwareScanner::class)->shouldReceive('scan')->andReturn($verdict);
+        $this->postJson('/api/v1/seller/files/'.$id.'/complete')->assertOk();
         (new ScanEditionFile($id))->handle();
 
         return $id;
@@ -337,7 +337,7 @@ class CatalogWorkflowTest extends TestCase
         DB::transaction(fn () => DB::table('book_submissions')->where('id', $submission)->update(['immutable_snapshot' => '{}']));
     }
 
-    public function test_gallery_images_are_scanned_published_and_removed_only_from_the_working_revision(): void
+    public function test_gallery_images_are_scanned_and_removal_updates_the_live_product_without_approval(): void
     {
         $book = $this->prepared();
         $first = $this->upload($book['id'], $book['edition'], 'gallery');
@@ -359,7 +359,7 @@ class CatalogWorkflowTest extends TestCase
         $this->deleteJson('/api/v1/seller/files/'.$second, ['version' => $version])->assertOk();
         $this->getJson('/api/v1/seller/books/'.$book['id'])->assertJsonCount(3, 'data.files');
         $this->get('/api/v1/seller/files/'.$second.'/preview')->assertNotFound();
-        $this->getJson('/api/v1/books/'.$book['slug'])->assertOk()->assertJsonCount(2, 'data.images');
+        $this->getJson('/api/v1/books/'.$book['slug'])->assertOk()->assertJsonCount(1, 'data.images');
         $next = $this->submit($book['id']);
         $this->staff();
         $this->approve($next);
@@ -390,5 +390,77 @@ class CatalogWorkflowTest extends TestCase
         $this->assertContains($replacement, $ids);
         Storage::disk('local')->assertExists(DB::table('edition_files')->where('id', $first)->value('private_storage_key'));
         $this->get('/api/v1/seller/files/'.$replacement.'/preview')->assertOk();
+    }
+
+    public function test_published_images_update_without_approval_and_do_not_publish_draft_metadata(): void
+    {
+        $book = $this->prepared();
+        $submission = $this->submit($book['id']);
+        $this->staff();
+        $this->approve($submission);
+        Sanctum::actingAs($this->owner);
+        $cover = $this->upload($book['id'], $book['edition'], 'cover');
+        $this->assertDatabaseHas('seller_listings', ['id' => $book['id'], 'status' => 'approved']);
+        $this->getJson('/api/v1/books/'.$book['slug'])->assertOk()->assertJsonPath('data.cover_url', rtrim(config('app.url'), '/').'/api/v1/books/'.DB::table('seller_listings')->find($book['id'])->book_id.'/cover?v='.$cover);
+        $this->patchJson('/api/v1/seller/books/'.$book['id'], ['version' => $this->version($book['id']), 'title' => 'Private draft title'])->assertOk();
+        $gallery = $this->upload($book['id'], $book['edition'], 'gallery');
+        $this->getJson('/api/v1/books/'.$book['slug'])->assertOk()->assertJsonCount(1, 'data.images')->assertJsonPath('data.images.0.id', $gallery)->assertJsonPath('data.title', 'Original title');
+        $this->assertDatabaseCount('book_submissions', 1);
+        $bookId = DB::table('seller_listings')->find($book['id'])->book_id;
+        $this->get('/api/v1/books/'.$bookId.'/images/'.$gallery)->assertOk();
+        $this->get('/api/v1/books/'.$bookId.'/images/'.$book['master'])->assertNotFound();
+        $this->deleteJson('/api/v1/seller/files/'.$gallery, ['version' => $this->version($book['id'])])->assertOk();
+        $this->getJson('/api/v1/books/'.$book['slug'])->assertOk()->assertJsonCount(0, 'data.images');
+        $this->get('/api/v1/books/'.$bookId.'/images/'.$gallery)->assertNotFound();
+    }
+
+    public function test_image_scan_can_be_retried_and_keeps_the_last_clean_cover_while_unavailable(): void
+    {
+        $book = $this->prepared();
+        $submission = $this->submit($book['id']);
+        $this->staff();
+        $this->approve($submission);
+        Sanctum::actingAs($this->owner);
+        $file = UploadedFile::fake()->image('new-cover.jpg', 600, 900);
+        $intent = $this->postJson('/api/v1/seller/files/upload-intents', ['edition_id' => $book['edition'], 'kind' => 'cover', 'filename' => 'new-cover.jpg', 'mime' => 'image/jpeg', 'size_bytes' => $file->getSize(), 'hash_sha256' => hash_file('sha256', $file->getRealPath()), 'alt_text' => 'Updated full cover', 'version' => $this->version($book['id'])])->assertOk()->json('data');
+        $id = $this->post('/api/v1'.$intent['upload_path'], ['file' => $file], ['Accept' => 'application/json'])->assertOk()->json('data.id');
+        $this->mock(MalwareScanner::class)->shouldReceive('scan')->andThrow(new \RuntimeException('Scanner temporarily offline'));
+        $this->postJson('/api/v1/seller/files/'.$id.'/complete')->assertOk()->assertJsonPath('data.scanning_status', 'pending')->assertJsonPath('data.validation_status', 'scanning');
+        $this->getJson('/api/v1/books/'.$book['slug'])->assertOk()->assertJsonPath('data.cover_alt_text', 'Illustrated cover for the book');
+        $this->mock(MalwareScanner::class)->shouldReceive('scan')->andReturn('clean');
+        $this->postJson('/api/v1/seller/files/'.$id.'/complete')->assertOk()->assertJsonPath('data.validation_status', 'validated')->assertJsonPath('data.scan_error', null);
+        $this->getJson('/api/v1/books/'.$book['slug'])->assertOk()->assertJsonPath('data.cover_alt_text', 'Updated full cover');
+    }
+
+    public function test_thin_spine_image_is_rejected_as_a_front_cover(): void
+    {
+        $id = $this->create();
+        $edition = $this->edition($id);
+        $file = UploadedFile::fake()->image('spine.jpg', 300, 2000);
+        $intent = $this->postJson('/api/v1/seller/files/upload-intents', ['edition_id' => $edition, 'kind' => 'cover', 'filename' => 'spine.jpg', 'mime' => 'image/jpeg', 'size_bytes' => $file->getSize(), 'hash_sha256' => hash_file('sha256', $file->getRealPath()), 'alt_text' => 'Thin book spine', 'version' => $this->version($id)])->assertOk()->json('data');
+        $this->post('/api/v1'.$intent['upload_path'], ['file' => $file], ['Accept' => 'application/json'])->assertUnprocessable();
+        $this->assertDatabaseCount('edition_files', 0);
+    }
+
+    public function test_retry_rejects_a_legacy_pending_spine_cover_instead_of_publishing_it(): void
+    {
+        $book = $this->prepared();
+        $file = UploadedFile::fake()->image('old-spine.jpg', 300, 2000);
+        $row = (array) DB::table('edition_files')->find($book['cover']);
+        unset($row['id']);
+        $row['private_storage_key'] = 'legacy/spine.jpg';
+        $row['cover_derivative_key'] = null;
+        $row['scanning_status'] = 'pending';
+        $row['validation_status'] = 'scanning';
+        $row['version'] = 2;
+        $id = DB::table('edition_files')->insertGetId($row);
+        Storage::disk('local')->put($row['private_storage_key'], file_get_contents($file->getRealPath()));
+        $listing = DB::table('seller_listings')->find($book['id']);
+        $snapshot = json_decode(DB::table('listing_revisions')->where('id', $listing->working_revision_id)->value('metadata_snapshot'), true);
+        $snapshot['file_ids'][] = $id;
+        DB::table('listing_revisions')->where('id', $listing->working_revision_id)->update(['metadata_snapshot' => json_encode($snapshot)]);
+        $this->mock(MalwareScanner::class)->shouldReceive('scan')->andReturn('clean');
+        $this->postJson('/api/v1/seller/files/'.$id.'/complete')->assertOk()->assertJsonPath('data.validation_status', 'rejected');
+        $this->getJson('/api/v1/seller/files/'.$id.'/preview')->assertConflict();
     }
 }

@@ -40,6 +40,11 @@ class ScanEditionFile implements ShouldQueue
             if (! $image) {
                 throw new RuntimeException('Cover could not be decoded.');
             }
+            if ($file->file_role === 'cover' && imagesx($image) / imagesy($image) < 0.35) {
+                DB::table('edition_files')->where('id', $file->id)->update(['cover_derivative_key' => null, 'scanning_status' => 'clean', 'validation_status' => 'rejected', 'updated_at' => now()]);
+
+                return;
+            }
             $scale = min(1, 900 / max(imagesx($image), imagesy($image)));
             $target = imagecreatetruecolor((int) max(1, imagesx($image) * $scale), (int) max(1, imagesy($image) * $scale));
             imagefill($target, 0, 0, imagecolorallocate($target, 255, 255, 255));

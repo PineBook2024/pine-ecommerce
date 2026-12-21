@@ -111,7 +111,7 @@ test.beforeAll(async () => {
         },
       ],
     };
-    const data = path?.endsWith("books/shattered-without-a-break")
+    let data: unknown = path?.endsWith("books/shattered-without-a-break")
       ? publicBook
       : ["/api/v1/wishlist", "/api/v1/books", "/api/v1/categories"].includes(
             path ?? "",
@@ -122,6 +122,19 @@ test.beforeAll(async () => {
           : path?.endsWith("seller/dashboard")
             ? { seller: { id: 1 } }
             : draft;
+    if (path === "/api/v1/books")
+      data = [
+        publicBook,
+        {
+          ...publicBook,
+          id: 5,
+          slug: "single-cover",
+          title: "Single Cover Book",
+          images: [],
+        },
+      ];
+    if (path === "/api/v1/home")
+      data = { banners: [], collections: [], campaigns: [] };
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({ data }));
   });
@@ -141,6 +154,7 @@ test("vertical workflow, file preview, multiple gallery uploads, replace and del
   let version = 1;
   let files = [...draft.files];
   let kind = "master";
+  let firstScanUnavailable = true;
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.route("**/api/**", async (route) => {
@@ -154,6 +168,11 @@ test("vertical workflow, file preview, multiple gallery uploads, replace and del
     if (path === "seller/catalog-options")
       data = { categories: [], publishers: [] };
     if (path.endsWith("/preview")) {
+      const file = files.find((item) => item.id === Number(path.split("/")[2]));
+      if (file?.file_role === "gallery") {
+        await route.fulfill({ body: png, contentType: "image/png" });
+        return;
+      }
       await route.fulfill({
         body: "%PDF-1.4\n%%EOF",
         contentType: "application/pdf",
@@ -190,6 +209,29 @@ test("vertical workflow, file preview, multiple gallery uploads, replace and del
       version++;
       data = { id: file.id, version };
     }
+    if (path.endsWith("/complete")) {
+      const file = files.find((item) => item.id === Number(path.split("/")[2]));
+      if (file?.file_role === "gallery") {
+        if (firstScanUnavailable) {
+          firstScanUnavailable = false;
+          data = {
+            id: file.id,
+            scanning_status: "pending",
+            validation_status: "scanning",
+            scan_error: "Scanner temporarily unavailable. Use Retry scan.",
+          };
+        } else {
+          file.scanning_status = "clean";
+          file.validation_status = "validated";
+          data = {
+            id: file.id,
+            scanning_status: "clean",
+            validation_status: "validated",
+            scan_error: null,
+          };
+        }
+      }
+    }
     if (method === "DELETE") {
       const id = Number(path.split("/").at(-1));
       files = files.filter((file) => file.id !== id);
@@ -225,6 +267,17 @@ test("vertical workflow, file preview, multiple gallery uploads, replace and del
   ).toBeVisible();
   await page.getByRole("button", { name: "Close upload drawer" }).click();
   await expect(page.locator(".studio-gallery-card")).toHaveCount(2);
+  await page
+    .locator(".studio-gallery-card")
+    .first()
+    .getByRole("button", { name: "Retry scan", exact: true })
+    .click();
+  await expect(
+    page
+      .locator(".studio-gallery-card")
+      .first()
+      .getByRole("button", { name: "Preview", exact: true }),
+  ).toBeEnabled();
   await page
     .locator(".studio-file-card")
     .getByRole("button", { name: "Edit / replace" })
@@ -296,4 +349,30 @@ test("product gallery uses distinct uploaded images for thumbnails and arrows", 
     "src",
     /fixture-image\/cover/,
   );
+});
+
+test("product card hover shows the second image and restores the cover on leave", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("http://localhost:3342");
+  const cards = page.locator("#new-this-week .pine-book-card");
+  const card = cards.first();
+  const alternate = card.locator(".pine-card-image-secondary");
+  await expect(alternate).toHaveAttribute("data-ready", "true", {
+    timeout: 15000,
+  });
+  await expect(alternate).toHaveCSS("opacity", "0");
+  await card.hover();
+  await expect(alternate).toHaveCSS("opacity", "1");
+  await expect(alternate).toHaveAttribute("src", /fixture-image\/back/);
+  await page.mouse.move(0, 0);
+  await expect(alternate).toHaveCSS("opacity", "0");
+  await expect(cards.nth(1).locator(".pine-card-image-secondary")).toHaveCount(
+    0,
+  );
+  await page.route("**/fixture-image/back", (route) => route.abort());
+  await page.reload();
+  await expect(card.locator(".pine-card-image-secondary")).toHaveCount(0);
+  await expect(card.locator(".pine-book-cover")).toBeVisible();
 });

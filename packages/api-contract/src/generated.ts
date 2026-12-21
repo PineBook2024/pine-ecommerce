@@ -1884,8 +1884,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Queue validation/scanning; idempotent
-         * @description Approved active verified seller membership; IDs scoped to selected seller. Mutations require current version; stale or locked revisions return 409.
+         * Scan images inline with retry support; queue document validation
+         * @description Seller-owned current revision files only. Images become public on already published books after a clean scan, without manual revision approval. Scanner outages leave images private and return scan_error for retry.
          */
         post: operations["post__seller_files__id__complete"];
         delete?: never;
@@ -4288,7 +4288,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Serve a scanned gallery image from the approved revision */
+        /** Serve a clean current product gallery image without manual revision approval */
         get: {
             parameters: {
                 query?: never;
@@ -17312,6 +17312,8 @@ export interface operations {
                         data: {
                             id: number;
                             validation_status: string;
+                            scanning_status?: string;
+                            scan_error?: string | null;
                         };
                         meta?: {
                             [key: string]: unknown;

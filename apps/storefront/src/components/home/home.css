@@ -603,6 +603,34 @@ body:has(.pine-site-header) {
     box-shadow 0.4s;
 }
 
+.pine-card-images {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.pine-card-images .pine-card-image-secondary {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: #f5f4ee;
+  transition: opacity 180ms ease;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pine-book-card:hover .pine-card-image-secondary[data-ready="true"] {
+    opacity: 1;
+  }
+}
+.pine-cover-link:focus-visible .pine-card-image-secondary[data-ready="true"] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pine-card-images .pine-card-image-secondary {
+    transition: none;
+  }
+}
+
 .pine-cover-link:hover .pine-book-cover,
 .pine-cover-link:hover .pine-designed-cover {
   transform: rotateY(-9deg) translateY(-5px);

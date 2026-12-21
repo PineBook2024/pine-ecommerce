@@ -5,6 +5,7 @@ namespace App\Modules\Catalog\Services;
 use App\Jobs\SyncBookSearch;
 use App\Shared\Audit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -292,13 +293,35 @@ class RevisionService
         SyncBookSearch::dispatch($listing->book_id)->afterCommit();
     }
 
+    private function publicListing(int $bookId): ?object
+    {
+        return DB::table('seller_listings')->join('sellers', 'sellers.id', '=', 'seller_listings.seller_id')->where('seller_listings.book_id', $bookId)->whereNotIn('seller_listings.status', ['suspended', 'archived'])->where('sellers.status', 'approved')->whereNotNull('active_revision_id')->orderBy('seller_listings.id')->select('seller_listings.*')->first();
+    }
+
     public function publicSnapshot(int $bookId): ?array
     {
-        $listing = DB::table('seller_listings')->join('sellers', 'sellers.id', '=', 'seller_listings.seller_id')->where('seller_listings.book_id', $bookId)->whereNotIn('seller_listings.status', ['suspended', 'archived'])->where('sellers.status', 'approved')->whereNotNull('active_revision_id')->orderBy('seller_listings.id')->select('seller_listings.*')->first();
+        $listing = $this->publicListing($bookId);
         if (! $listing) {
             return null;
         }
 
         return json_decode(DB::table('listing_revisions')->where('id', $listing->active_revision_id)->value('metadata_snapshot'), true);
+    }
+
+    public function publicImageFiles(int $bookId, string $role): Collection
+    {
+        $listing = $this->publicListing($bookId);
+        if (! $listing || ! in_array($role, ['cover', 'gallery'], true)) {
+            return collect();
+        }
+        $current = DB::table('edition_files')->where('listing_id', $listing->id)->whereIn('id', $this->snapshot($listing)['file_ids'])->where('file_role', $role)->orderBy('id')->get();
+        $clean = $current->filter(fn ($file) => $file->scanning_status === 'clean' && $file->validation_status === 'validated' && $file->cover_derivative_key);
+        if ($role === 'cover' && $current->isNotEmpty() && $clean->isEmpty()) {
+            $approved = $this->publicSnapshot($bookId);
+
+            return DB::table('edition_files')->where('listing_id', $listing->id)->whereIn('id', $approved['file_ids'])->where('file_role', 'cover')->where('scanning_status', 'clean')->where('validation_status', 'validated')->whereNotNull('cover_derivative_key')->orderBy('id')->get();
+        }
+
+        return $clean->values();
     }
 }

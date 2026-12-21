@@ -99,6 +99,29 @@ export function CatalogEditor({ id }: { id: number }) {
       });
     return () => controller.abort();
   }, [load]);
+  useEffect(() => {
+    if (
+      tab !== "files" ||
+      !draft?.files.some(
+        (file) =>
+          ["cover", "gallery"].includes(file.file_role) &&
+          file.scanning_status === "pending",
+      )
+    )
+      return;
+    const controller = new AbortController();
+    const timer = setInterval(() => {
+      void request<{ data: CatalogDraft }>("/api", "seller/books/" + id, {
+        signal: controller.signal,
+      })
+        .then((result) => setDraft(result.data))
+        .catch(() => undefined);
+    }, 5000);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+    };
+  }, [tab, draft?.files, id]);
   const save: Save = async (path, input, method = "POST") => {
     setBusy(true);
     setNotice("");
@@ -178,7 +201,11 @@ export function CatalogEditor({ id }: { id: number }) {
               </span>
               <h2>{workflow.find(([t]) => t === tab)?.[1]}</h2>
             </div>
-            <p>Changes stay private until your book is approved.</p>
+            <p>
+              {tab === "files"
+                ? "Cover and product images go live after scanning. No manual approval needed."
+                : "Changes stay private until your book is approved."}
+            </p>
           </div>
           {locked ? (
             <p className="studio-notice">
