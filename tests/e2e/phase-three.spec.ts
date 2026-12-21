@@ -46,11 +46,15 @@ test("Phase 3 seller creates edition, uploads privately and sees blocking review
     });
   await page.getByRole("button", { name: /Upload securely/ }).click();
   await expect(
-    page.getByText("Uploaded. Validation and scanning queued.", {
-      exact: true,
-    }),
+    page
+      .getByRole("status")
+      .filter({ hasText: "1 file uploaded. Scanning is in progress" }),
   ).toBeVisible();
-  await expect(page.getByText(/master.*scanning/)).toBeVisible();
+  await expect(
+    page.getByRole("article").filter({
+      has: page.getByRole("heading", { name: "Digital manuscript" }),
+    }),
+  ).toContainText("scanning");
   await page.getByRole("button", { name: "Close upload drawer" }).click();
   await workflow.getByRole("button", { name: /Review/ }).click();
   await expect(

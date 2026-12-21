@@ -1,8 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { createServer, type Server } from "node:http";
 import type { Category } from "@books/api-client";
+import { startMockSites } from "./mock-next-sites";
 test.setTimeout(120000);
 let server: Server;
+let stopSites: (() => Promise<void>) | undefined;
 let categories: Category[] = [];
 const me = {
   user: {
@@ -111,8 +113,10 @@ test.beforeAll(async () => {
   await new Promise<void>((resolve) =>
     server.listen(3379, "127.0.0.1", resolve),
   );
+  stopSites = await startMockSites(3379);
 });
 test.afterAll(async () => {
+  await stopSites?.();
   await new Promise<void>((resolve) => server.close(() => resolve()));
 });
 test("super admin CRUD stays consistent across website, mobile and seller dropdown", async ({
@@ -147,6 +151,13 @@ test("super admin CRUD stays consistent across website, mobile and seller dropdo
     "/books?category=poetry-nights",
   );
   const mobile = await context.newPage();
+  await mobile.route("**/api/v1/**", async (route) => {
+    const target = new URL(route.request().url());
+    target.host = "127.0.0.1:3379";
+    await route.fulfill({
+      response: await route.fetch({ url: target.toString() }),
+    });
+  });
   await mobile.setViewportSize({ width: 393, height: 852 });
   await mobile.emulateMedia({ reducedMotion: "reduce" });
   await mobile.goto("http://localhost:8082/shop");

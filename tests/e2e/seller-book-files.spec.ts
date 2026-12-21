@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { createServer, type Server } from "node:http";
+import { startMockSites } from "./mock-next-sites";
 test.setTimeout(120000);
 const site = "http://localhost:3341";
 const png = Buffer.from(
@@ -68,6 +69,7 @@ const me = {
   ],
 };
 let server: Server;
+let stopSites: (() => Promise<void>) | undefined;
 test.beforeAll(async () => {
   server = createServer((req, res) => {
     const path = req.url?.split("?")[0];
@@ -126,8 +128,10 @@ test.beforeAll(async () => {
   await new Promise<void>((resolve) =>
     server.listen(3369, "127.0.0.1", resolve),
   );
+  stopSites = await startMockSites(3369);
 });
 test.afterAll(async () => {
+  await stopSites?.();
   await new Promise<void>((resolve) => server.close(() => resolve()));
 });
 test("vertical workflow, file preview, multiple gallery uploads, replace and delete", async ({

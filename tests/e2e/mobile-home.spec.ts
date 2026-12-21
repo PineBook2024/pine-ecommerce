@@ -49,10 +49,13 @@ test("home uses the real catalog and categories, and opens the selected book", a
   for (const category of categories.slice(0, 5))
     await expect(
       page.getByRole("button", {
-        name: `Browse ${category.name}`,
+        name: `Explore ${category.name}`,
         exact: true,
       }),
     ).toBeAttached();
+  await expect(
+    page.getByRole("button", { name: "Browse all categories" }),
+  ).toBeAttached();
   await expect(
     page.getByRole("tab", { name: "Home", exact: true }),
   ).toHaveAttribute("aria-selected", "true");

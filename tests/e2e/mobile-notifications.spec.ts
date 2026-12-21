@@ -101,7 +101,7 @@ test("notifications filter real API records and mark every page as read", async 
     .getByRole("button", { name: "Notifications", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Notifications", exact: true }),
+    page.getByRole("heading", { name: /^Notifications(?: \(\d+\))?$/ }),
   ).toBeVisible();
   await expect(
     page.getByText("Order Confirmed", { exact: true }),

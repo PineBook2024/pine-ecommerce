@@ -101,23 +101,29 @@ test("format selection sends the selected physical SKU to cart and handles failu
   ).toHaveAttribute("aria-checked", "true");
   const cart = page.getByRole("button", { name: "Add to Cart", exact: true });
   await cart.click();
-  await expect(page.getByRole("alert")).toContainText("Added to your cart.");
+  await expect(
+    page.getByText("Added to your bag", { exact: true }),
+  ).toBeVisible();
   expect(payload).toEqual({
     sku_id: 9991,
     quantity: 1,
     currency: "USD",
     market: "US",
   });
+  await page.getByRole("button", { name: "Close cart", exact: true }).click();
   await page.getByRole("radio", { name: "eBook", exact: true }).click();
   await expect(cart).toBeEnabled();
   await cart.click();
-  await expect(page.getByRole("alert")).toContainText("Added to your cart.");
+  await expect(
+    page.getByText("Added to your bag", { exact: true }),
+  ).toBeVisible();
   expect(payload).toEqual({
     sku_id: book.editions[0].sku_id,
     quantity: 1,
     currency: "USD",
     market: "US",
   });
+  await page.getByRole("button", { name: "Close cart", exact: true }).click();
   await page.getByRole("radio", { name: "Paperback", exact: true }).click();
   fail = true;
   await cart.click();

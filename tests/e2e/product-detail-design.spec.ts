@@ -20,12 +20,9 @@ test("product detail gallery, edition panel, reviews and recommendations use the
     .boundingBox();
   expect(Math.abs(headerBounds!.x - contentBounds!.x)).toBeLessThan(1);
   expect(Math.abs(headerBounds!.width - contentBounds!.width)).toBeLessThan(1);
-  await page
-    .getByRole("button", { name: "Next product image", exact: true })
-    .click();
   await expect(
-    page.getByRole("button", { name: "Angled cover", exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+    page.getByRole("button", { name: "Next product image", exact: true }),
+  ).toBeHidden();
   await page.getByRole("button", { name: "Front cover", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Front cover", exact: true }),
