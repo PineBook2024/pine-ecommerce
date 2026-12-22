@@ -1,6 +1,12 @@
 packages:
   - apps/*
   - packages/*
+# Expo's xcode -> simple-plist dependency uses plist only for XML; binary files
+# go through bplist-parser. plist 5 is ESM and breaks simple-plist's CJS require.
+# Revisit when upstream publishes a compatible release.
+auditConfig:
+  ignoreGhsas:
+    - GHSA-rwwr-mcmf-whxp
 onlyBuiltDependencies:
   - sharp
   - unrs-resolver
