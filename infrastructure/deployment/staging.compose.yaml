@@ -22,7 +22,7 @@ services:
       interval: 5s
       retries: 20
   api:
-    image: ${STAGING_IMAGE_PREFIX:?Set staging image prefix}-api:${RELEASE_REVISION:?Set reviewed source revision}
+    image: ${STAGING_IMAGE_PREFIX:?Set staging image prefix}-api:${API_REVISION:?Set API source revision}
     mem_limit: 768m
     env_file: ["${STAGING_ENV_FILE:?Set external staging env file}"]
     environment: &safe_environment
@@ -56,13 +56,13 @@ services:
       POD_MOCK_ENABLED: "false"
       MEILI_ENABLED: "false"
       CLAMAV_HOST: clamav
-      RELEASE_REVISION: ${RELEASE_REVISION:?Set reviewed source revision}
+      RELEASE_REVISION: ${API_REVISION:?Set API source revision}
     volumes: ["staging-private:/var/www/html/storage/app/private"]
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
   worker:
-    image: ${STAGING_IMAGE_PREFIX:?Set staging image prefix}-api:${RELEASE_REVISION:?Set reviewed source revision}
+    image: ${STAGING_IMAGE_PREFIX:?Set staging image prefix}-api:${API_REVISION:?Set API source revision}
     mem_limit: 768m
     env_file: ["${STAGING_ENV_FILE:?Set external staging env file}"]
     environment: *safe_environment
@@ -80,7 +80,7 @@ services:
     volumes: ["staging-private:/var/www/html/storage/app/private"]
     depends_on: [api]
   scheduler:
-    image: ${STAGING_IMAGE_PREFIX:?Set staging image prefix}-api:${RELEASE_REVISION:?Set reviewed source revision}
+    image: ${STAGING_IMAGE_PREFIX:?Set staging image prefix}-api:${API_REVISION:?Set API source revision}
     mem_limit: 256m
     env_file: ["${STAGING_ENV_FILE:?Set external staging env file}"]
     environment: *safe_environment
@@ -101,7 +101,7 @@ services:
       - ../../backend/api/public:/var/www/html/public:ro
     depends_on: [api]
   storefront:
-    image: ${STAGING_IMAGE_PREFIX:?Set staging image prefix}-storefront:${RELEASE_REVISION:?Set reviewed source revision}
+    image: ${STAGING_IMAGE_PREFIX:?Set staging image prefix}-storefront:${STOREFRONT_REVISION:?Set storefront source revision}
     mem_limit: 1024m
     env_file: ["${STAGING_ENV_FILE:?Set external staging env file}"]
     environment:
@@ -114,7 +114,7 @@ services:
     ports: ["127.0.0.1:3300:3000"]
     depends_on: [nginx]
   dashboard:
-    image: ${STAGING_IMAGE_PREFIX:?Set staging image prefix}-dashboard:${RELEASE_REVISION:?Set reviewed source revision}
+    image: ${STAGING_IMAGE_PREFIX:?Set staging image prefix}-dashboard:${DASHBOARD_REVISION:?Set dashboard source revision}
     mem_limit: 1024m
     env_file: ["${STAGING_ENV_FILE:?Set external staging env file}"]
     environment:

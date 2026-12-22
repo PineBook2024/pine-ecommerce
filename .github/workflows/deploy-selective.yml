@@ -1,0 +1,116 @@
+name: Selective public staging deployment
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  detect:
+    runs-on: ubuntu-24.04
+    outputs:
+      services: ${{ steps.plan.outputs.services }}
+      has_changes: ${{ steps.plan.outputs.has_changes }}
+      api: ${{ steps.plan.outputs.api }}
+      storefront: ${{ steps.plan.outputs.storefront }}
+      dashboard: ${{ steps.plan.outputs.dashboard }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Map changed source to services
+        id: plan
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: python3 infrastructure/deployment/change_plan.py "$BEFORE_SHA" "$GITHUB_SHA"
+
+  build-images:
+    needs: detect
+    if: needs.detect.outputs.has_changes == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJSON(needs.detect.outputs.services) }}
+    steps:
+      - uses: actions/checkout@v4
+      # The runner's Docker Engine builds directly, avoiding a Docker Hub Buildx pull.
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Name image
+        id: image
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}-${{ matrix.service }}" >> "$GITHUB_OUTPUT"
+      - name: Build and publish reviewed image
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.service == 'api' && './backend/api' || '.' }}
+          file: ${{ matrix.service == 'api' && './backend/api/Dockerfile' || './infrastructure/deployment/web.Dockerfile' }}
+          build-args: SITE=${{ matrix.service }}
+          push: true
+          provenance: false
+          tags: ${{ steps.image.outputs.name }}:${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+
+  deploy:
+    needs: [detect, build-images]
+    if: needs.detect.outputs.has_changes == 'true'
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: marketplace-staging
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Skip obsolete main revision
+        id: current
+        run: |
+          latest="$(git ls-remote origin refs/heads/main | cut -f1)"
+          test -n "$latest"
+          if [[ "$latest" == "$GITHUB_SHA" ]]; then
+            echo 'deploy=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "A newer main revision exists; skipping $GITHUB_SHA."
+            echo 'deploy=false' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Validate target configuration
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          DEPLOY_HOST: ${{ vars.STAGING_HOST }}
+          DEPLOY_USER: ${{ vars.STAGING_USER }}
+          DEPLOY_ROOT: ${{ vars.STAGING_ROOT }}
+          KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+          KEY: ${{ secrets.STAGING_SSH_KEY }}
+        run: |
+          test -n "$DEPLOY_HOST" && test -n "$DEPLOY_USER" && test -n "$KNOWN_HOSTS" && test -n "$KEY"
+          [[ "$DEPLOY_HOST" =~ ^[A-Za-z0-9.-]+$ && "$DEPLOY_USER" =~ ^[A-Za-z0-9_-]+$ && "$DEPLOY_ROOT" =~ ^/[A-Za-z0-9/_-]+$ ]]
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+      - name: Deploy affected services
+        if: steps.current.outputs.deploy == 'true'
+        env:
+          DEPLOY_HOST: ${{ vars.STAGING_HOST }}
+          DEPLOY_USER: ${{ vars.STAGING_USER }}
+          DEPLOY_ROOT: ${{ vars.STAGING_ROOT }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEPLOY_API: ${{ needs.detect.outputs.api }}
+          DEPLOY_STOREFRONT: ${{ needs.detect.outputs.storefront }}
+          DEPLOY_DASHBOARD: ${{ needs.detect.outputs.dashboard }}
+        run: |
+          IMAGE_PREFIX="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$REGISTRY_TOKEN" | ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "docker login ghcr.io -u '${{ github.actor }}' --password-stdin"
+          trap 'ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "docker logout ghcr.io >/dev/null 2>&1" || true' EXIT
+          git archive --format=tar.gz -o /tmp/release.tar.gz "$GITHUB_SHA"
+          scp -o BatchMode=yes -o StrictHostKeyChecking=yes /tmp/release.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:/tmp/books-$GITHUB_SHA.tar.gz"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_ROOT/releases/$GITHUB_SHA' && tar -xzf '/tmp/books-$GITHUB_SHA.tar.gz' --no-same-owner -C '$DEPLOY_ROOT/releases/$GITHUB_SHA' && cd '$DEPLOY_ROOT/releases/$GITHUB_SHA' && DEPLOY_ENVIRONMENT=staging STAGING_ENV_FILE='$DEPLOY_ROOT/staging.env' STAGING_BACKUP_DIR='$DEPLOY_ROOT/backups' STAGING_IMAGE_PREFIX='$IMAGE_PREFIX' RELEASE_REVISION='$GITHUB_SHA' DEPLOY_API='$DEPLOY_API' DEPLOY_STOREFRONT='$DEPLOY_STOREFRONT' DEPLOY_DASHBOARD='$DEPLOY_DASHBOARD' bash infrastructure/deployment/deploy-selective.sh"

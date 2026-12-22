@@ -62,6 +62,8 @@ jobs:
       - run: cp .env.example .env && php artisan key:generate
         working-directory: backend/api
       - run: pnpm format:check
+      - run: python3 -m unittest discover -s tests -p test_change_plan.py
+      - run: bash tests/deploy-selective-smoke.sh
       - run: pnpm lint && pnpm typecheck
       - run: pnpm test:commerce-client
       - run: pnpm test:finance-client
@@ -133,3 +135,11 @@ jobs:
             /tmp/books-storefront.log
             /tmp/books-dashboard.log
             /tmp/books-mobile.log
+  auto-deploy-staging:
+    needs: quality
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.STAGING_DEPLOY_ENABLED == 'true' && vars.STAGING_AUTO_DEPLOY_ENABLED == 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/deploy-selective.yml
+    secrets: inherit
