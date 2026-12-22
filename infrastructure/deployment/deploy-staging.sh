@@ -6,6 +6,9 @@ set -euo pipefail
 [[ -f "$STAGING_ENV_FILE" ]] || { echo 'Staging configuration is missing'; exit 1; }
 [[ "${DEPLOY_ENVIRONMENT:-}" == staging ]] || { echo 'This script deploys staging only'; exit 1; }
 export STAGING_ENV_FILE RELEASE_REVISION
+export API_REVISION="$RELEASE_REVISION"
+export STOREFRONT_REVISION="$RELEASE_REVISION"
+export DASHBOARD_REVISION="$RELEASE_REVISION"
 compose=(docker compose --project-name book-marketplace-staging --env-file "$STAGING_ENV_FILE" -f infrastructure/deployment/staging.compose.yaml)
 "${compose[@]}" config --quiet
 mkdir -p "${STAGING_BACKUP_DIR:?Use a restricted persistent staging backup directory}"
