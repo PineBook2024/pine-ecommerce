@@ -6,6 +6,10 @@ packages:
 # Revisit when upstream publishes a compatible release.
 auditConfig:
   ignoreGhsas:
+    # Mobile-only react-native-svg -> css-select 5 uses domutils 3, which has no
+    # compatible patch. Revisit when react-native-svg updates css-select.
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
     - GHSA-rwwr-mcmf-whxp
 onlyBuiltDependencies:
   - sharp

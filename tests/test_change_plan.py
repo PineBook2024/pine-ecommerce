@@ -21,8 +21,13 @@ class ChangePlanTests(unittest.TestCase):
         self.assertEqual(module.affected_services(["infrastructure/deployment/staging.compose.yaml"]), ["api", "dashboard", "storefront"])
 
     def test_non_deployed_and_unknown_inputs(self):
-        self.assertEqual(module.affected_services(["docs/readme.md", "apps/mobile/app.tsx"]), [])
+        self.assertEqual(module.affected_services(["docs/readme.md", "apps/mobile/app.tsx", "infrastructure/deployment/router/routes.conf"]), [])
         self.assertEqual(module.affected_services(["new-build-config.toml"]), ["api", "dashboard", "storefront"])
+
+    def test_schema_and_runtime_config_need_manual_review(self):
+        self.assertTrue(module.requires_manual_review(["backend/api/database/migrations/2026_01_01.php"]))
+        self.assertTrue(module.requires_manual_review(["infrastructure/deployment/staging.compose.yaml"]))
+        self.assertFalse(module.requires_manual_review(["apps/storefront/src/app/page.tsx"]))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,17 @@
+name: book-marketplace-router
+services:
+  router:
+    image: nginx:stable-alpine
+    mem_limit: 128m
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4300:8080"
+      - "127.0.0.1:4301:8081"
+      - "127.0.0.1:4302:8082"
+    volumes:
+      - ${STAGING_ROUTER_CONFIG_DIR:?Set the persistent router config directory}:/etc/nginx/conf.d:ro
+    networks: [staging]
+networks:
+  staging:
+    external: true
+    name: book-marketplace-staging_default

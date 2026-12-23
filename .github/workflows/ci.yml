@@ -63,6 +63,8 @@ jobs:
         working-directory: backend/api
       - run: pnpm format:check
       - run: python3 -m unittest discover -s tests -p test_change_plan.py
+      - run: python3 -m unittest discover -s tests -p test_router_cutover.py
+      - run: python3 -m unittest discover -s tests -p test_router_state.py
       - run: bash tests/deploy-selective-smoke.sh
       - run: pnpm lint && pnpm typecheck
       - run: pnpm test:commerce-client

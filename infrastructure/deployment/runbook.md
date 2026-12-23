@@ -12,20 +12,51 @@ own quality check. Do not start it for ordinary code updates.
 
 The change planner builds only affected images. Storefront and dashboard have
 separate revision tags; shared packages and the pnpm lockfile affect both web
-apps. API changes update the API, queue worker and scheduler together. The
-deployment script verifies the current container tags before touching the
-stack, takes a database backup before API migrations, updates only selected
-services, checks all three local endpoints and restores previous images after
-a failed rollout. A database migration is not automatically reversed: changes
-to the schema must remain compatible with the previous API image until the
-new release is proven healthy.
+apps. API changes update the API, queue worker and scheduler together. A push
+with database migrations or deployment infrastructure changes stops at a
+manual-review gate. The blue-green script verifies the current image tags,
+backs up the database before an API update, starts new candidate containers on
+the private Docker network, checks them, then reloads only the ecommerce
+router. The old route and containers remain available during the switch. If a
+health check or worker update fails, the script restores the previous route
+and image. Migrations are not automatically reversed, so a reviewed schema
+change must be compatible with both API versions.
 
 Before enabling automatic deployment, verify the current public health checks,
 VPS backups, free disk space and SSH/registry access. The initial merge may
 build all three images because it changes the Compose definition. Keep
 `STAGING_AUTO_DEPLOY_ENABLED` unset until that first rollout is reviewed.
-Compose recreates a selected single-replica service, so it can cause a brief
-interruption; continuous availability needs a separate blue-green proxy setup.
+The automatic path needs the ecommerce-only router and the host port cutover
+below. Keep `STAGING_AUTO_DEPLOY_ENABLED` unset until a real candidate switch
+and rollback have both been verified. Worker and scheduler restarts can briefly
+pause background jobs, while the public API remains on the healthy container.
+For the first full rollout, confirm the current `main` quality run is green,
+then manually run `Selective public staging deployment` on `main` with
+`full_rollout=true`. It builds all three images and uses the same blue-green
+script without repeating the quality suite. Verify public health and revision
+before setting `STAGING_AUTO_DEPLOY_ENABLED=true` for later pushes.
+
+### Router preflight and one-time host switch
+
+`router.compose.yaml` defines an ecommerce-only router on loopback ports
+4300/4301/4302, attached to the staging Docker network. It initially forwards
+to the existing storefront, dashboard and API Nginx services. Check all three
+ports before changing public traffic. `prepare-router-cutover.py` requires the
+three expected host vhosts and produces a candidate whose only changes are the
+three proxy ports. `router-cutover-root.sh` checks the candidate and source,
+backs up the ecommerce vhost, tests Nginx, reloads gracefully, checks public
+URLs and restores the backup if the cutover fails. It must be run by user03 with
+sudo because user04 has no host Nginx privileges. Other Nginx vhosts are not
+edited. The current router forwards to the original containers; `deploy-selective.sh`
+starts private candidates and switches only the selected backend after health
+checks. Old original API/Nginx remain running because older web containers may
+still use their internal API address. Previous web candidates are stopped after
+a successful update, but not deleted; start one before a later manual rollback.
+Keep only `routes.conf` in the router's mounted `config` directory; Nginx loads
+every `*.conf` file there. Candidate API configs and route backups belong in
+separate directories. The deploy script rejects stray router fragments before
+starting a rollout.
+Review stopped container and image retention periodically to avoid filling disk.
 
 Separate dev, staging and production accounts, databases, object buckets, signing identities and secrets. Deploy the same reviewed revision through staging; never attach a preview to production finance data. `.env.example` files list names, not credentials. Store actual values in the deployment secret manager. The Laravel image is Linux/PHP-FPM and needs the supplied Nginx root/proxy configuration; Next.js apps run as separate Node services. Do not deploy the local PHP development server to production.
 
