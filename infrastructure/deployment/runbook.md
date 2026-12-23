@@ -30,6 +30,11 @@ The automatic path needs the ecommerce-only router and the host port cutover
 below. Keep `STAGING_AUTO_DEPLOY_ENABLED` unset until a real candidate switch
 and rollback have both been verified. Worker and scheduler restarts can briefly
 pause background jobs, while the public API remains on the healthy container.
+For the first full rollout, confirm the current `main` quality run is green,
+then manually run `Selective public staging deployment` on `main` with
+`full_rollout=true`. It builds all three images and uses the same blue-green
+script without repeating the quality suite. Verify public health and revision
+before setting `STAGING_AUTO_DEPLOY_ENABLED=true` for later pushes.
 
 ### Router preflight and one-time host switch
 

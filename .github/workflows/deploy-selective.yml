@@ -1,27 +1,48 @@
 name: Selective public staging deployment
 on:
   workflow_call:
+  workflow_dispatch:
+    inputs:
+      full_rollout:
+        description: Build and deploy all three services from reviewed main
+        required: true
+        type: boolean
 permissions:
   contents: read
 jobs:
   detect:
     runs-on: ubuntu-24.04
     outputs:
-      services: ${{ steps.plan.outputs.services }}
-      has_changes: ${{ steps.plan.outputs.has_changes }}
-      manual_review: ${{ steps.plan.outputs.manual_review }}
-      api: ${{ steps.plan.outputs.api }}
-      storefront: ${{ steps.plan.outputs.storefront }}
-      dashboard: ${{ steps.plan.outputs.dashboard }}
+      services: ${{ steps.plan.outputs.services || steps.bootstrap.outputs.services }}
+      has_changes: ${{ steps.plan.outputs.has_changes || steps.bootstrap.outputs.has_changes }}
+      manual_review: ${{ steps.plan.outputs.manual_review || steps.bootstrap.outputs.manual_review }}
+      api: ${{ steps.plan.outputs.api || steps.bootstrap.outputs.api }}
+      storefront: ${{ steps.plan.outputs.storefront || steps.bootstrap.outputs.storefront }}
+      dashboard: ${{ steps.plan.outputs.dashboard || steps.bootstrap.outputs.dashboard }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Map changed source to services
+        if: github.event_name != 'workflow_dispatch'
         id: plan
         env:
           BEFORE_SHA: ${{ github.event.before }}
         run: python3 infrastructure/deployment/change_plan.py "$BEFORE_SHA" "$GITHUB_SHA"
+      - name: Select reviewed full rollout
+        if: github.event_name == 'workflow_dispatch'
+        id: bootstrap
+        env:
+          REQUESTED: ${{ inputs.full_rollout }}
+          DEPLOY_ENABLED: ${{ vars.STAGING_DEPLOY_ENABLED }}
+        run: |
+          [[ "$GITHUB_REF" == refs/heads/main && "$REQUESTED" == true && "$DEPLOY_ENABLED" == true ]]
+          echo 'services=["api","dashboard","storefront"]' >> "$GITHUB_OUTPUT"
+          echo 'has_changes=true' >> "$GITHUB_OUTPUT"
+          echo 'manual_review=false' >> "$GITHUB_OUTPUT"
+          echo 'api=true' >> "$GITHUB_OUTPUT"
+          echo 'storefront=true' >> "$GITHUB_OUTPUT"
+          echo 'dashboard=true' >> "$GITHUB_OUTPUT"
 
   build-images:
     needs: detect
