@@ -98,6 +98,9 @@ grep -q 'run -d --no-deps --name pine-api-' "$DEPLOY_TEST_LOG"
 grep -q 'up -d --no-deps --force-recreate worker scheduler' "$DEPLOY_TEST_LOG"
 [[ -s "$STAGING_BACKUP_DIR/pre-$RELEASE_REVISION.dump" ]]
 [[ "$(python3 infrastructure/deployment/router_state.py get "$test_dir/router/config/routes.conf" api)" == "pine-ngx-$RELEASE_REVISION:8080" ]]
+router_configs=("$test_dir/router/config/"*.conf)
+[[ "${#router_configs[@]}" == 1 && "${router_configs[0]}" == "$test_dir/router/config/routes.conf" ]]
+[[ -f "$test_dir/router/api-configs/api-$RELEASE_REVISION.conf" ]]
 
 cp infrastructure/deployment/router/routes.conf "$test_dir/router/config/routes.conf"
 : > "$DEPLOY_TEST_LOG"
@@ -108,4 +111,16 @@ if bash infrastructure/deployment/deploy-selective.sh > "$test_dir/failed.log" 2
 fi
 [[ "$(python3 infrastructure/deployment/router_state.py get "$test_dir/router/config/routes.conf" storefront)" == storefront:3000 ]]
 grep -q 'rm -f pine-sf-' "$DEPLOY_TEST_LOG"
+
+# A stale Nginx fragment must be rejected before any candidate starts.
+cp infrastructure/deployment/router/routes.conf "$test_dir/router/config/routes.conf"
+touch "$test_dir/router/config/stale.conf"
+: > "$DEPLOY_TEST_LOG"
+unset FAIL_STOREFRONT
+if bash infrastructure/deployment/deploy-selective.sh > "$test_dir/stale.log" 2>&1; then
+  echo 'Expected stray router config to be rejected' >&2
+  exit 1
+fi
+! grep -q 'run -d --no-deps --name' "$DEPLOY_TEST_LOG"
+rm "$test_dir/router/config/stale.conf"
 echo 'Blue-green storefront, API and rollback smoke checks passed.'

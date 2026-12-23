@@ -17,11 +17,14 @@ done
 }
 
 deploy_root="$(dirname "$STAGING_ENV_FILE")"
-router_dir="$deploy_root/router/config"
+router_root="$deploy_root/router"
+router_dir="$router_root/config"
 router_config="$router_dir/routes.conf"
 router_container=book-marketplace-router-router-1
 host_site="${STAGING_HOST_SITE:-/etc/nginx/sites-enabled/pine-ecommerce-staging}"
 [[ -f "$router_config" && -f "$host_site" ]] || { echo 'Reviewed ecommerce router is missing'; exit 1; }
+extra_conf="$(find "$router_dir" -maxdepth 1 -type f -name '*.conf' ! -name routes.conf -print -quit)"
+[[ -z "$extra_conf" ]] || { echo "Unexpected router configuration: $extra_conf" >&2; exit 1; }
 for port in 4300 4301 4302; do
   grep -Fq "proxy_pass http://127.0.0.1:$port;" "$host_site" || {
     echo "Public ecommerce route to $port is not enabled"; exit 1;
@@ -141,26 +144,34 @@ done
 created=()
 router_changed=false
 worker_changed=false
-backup_router="$router_dir/routes.before-$RELEASE_REVISION.conf"
+backup_router="$router_root/routes.before-$RELEASE_REVISION.bak"
 
 rollback_on_exit() {
-  local status=$? candidate
+  local status=$? candidate router_restored=true
   trap - EXIT
   if ((status != 0)); then
     echo 'Blue-green rollout failed; restoring previous router target.' >&2
     if [[ "$router_changed" == true ]]; then
-      cp "$backup_router" "$router_dir/routes.restore-$RELEASE_REVISION.conf"
-      mv "$router_dir/routes.restore-$RELEASE_REVISION.conf" "$router_config"
-      docker exec "$router_container" nginx -t && docker exec "$router_container" nginx -s reload || true
+      if cp "$backup_router" "$router_dir/routes.restore-$RELEASE_REVISION.tmp" \
+        && mv "$router_dir/routes.restore-$RELEASE_REVISION.tmp" "$router_config" \
+        && docker exec "$router_container" nginx -t \
+        && docker exec "$router_container" nginx -s reload; then
+        :
+      else
+        router_restored=false
+        echo 'Router restore failed; candidates remain running for immediate review.' >&2
+      fi
     fi
     if [[ "$worker_changed" == true ]]; then
       API_REVISION="$old_api"
       export API_REVISION
       "${compose[@]}" up -d --no-deps --force-recreate worker scheduler || true
     fi
-    for candidate in "${created[@]}"; do
-      docker rm -f "$candidate" >/dev/null 2>&1 || true
-    done
+    if [[ "$router_restored" == true ]]; then
+      for candidate in "${created[@]}"; do
+        docker rm -f "$candidate" >/dev/null 2>&1 || true
+      done
+    fi
     public_health || echo 'Public health requires immediate review.' >&2
   fi
   exit "$status"
@@ -183,7 +194,8 @@ if [[ "$DEPLOY_API" == true ]]; then
   created+=("$candidate_api")
   "${compose[@]}" run -d --no-deps --name "$candidate_api" api
   docker update --restart unless-stopped "$candidate_api" >/dev/null
-  api_conf="$router_dir/api-$RELEASE_REVISION.conf"
+  mkdir -p "$router_root/api-configs"
+  api_conf="$router_root/api-configs/api-$RELEASE_REVISION.conf"
   python3 "$router_state" api-nginx infrastructure/nginx/api.conf "$api_conf" "$candidate_api"
   created+=("$candidate_api_nginx")
   docker run -d --pull=never --name "$candidate_api_nginx" \
@@ -218,7 +230,7 @@ if [[ "$DEPLOY_API" == true ]]; then changes+=("api=$candidate_api_nginx:8080");
 if [[ "$DEPLOY_STOREFRONT" == true ]]; then changes+=("storefront=$candidate_storefront:3000"); fi
 if [[ "$DEPLOY_DASHBOARD" == true ]]; then changes+=("dashboard=$candidate_dashboard:3000"); fi
 cp "$router_config" "$backup_router"
-next_router="$router_dir/routes.next-$RELEASE_REVISION.conf"
+next_router="$router_dir/routes.next-$RELEASE_REVISION.tmp"
 python3 "$router_state" set "$router_config" "$next_router" "${changes[@]}"
 mv "$next_router" "$router_config"
 router_changed=true

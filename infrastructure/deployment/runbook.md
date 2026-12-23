@@ -47,6 +47,10 @@ starts private candidates and switches only the selected backend after health
 checks. Old original API/Nginx remain running because older web containers may
 still use their internal API address. Previous web candidates are stopped after
 a successful update, but not deleted; start one before a later manual rollback.
+Keep only `routes.conf` in the router's mounted `config` directory; Nginx loads
+every `*.conf` file there. Candidate API configs and route backups belong in
+separate directories. The deploy script rejects stray router fragments before
+starting a rollout.
 Review stopped container and image retention periodically to avoid filling disk.
 
 Separate dev, staging and production accounts, databases, object buckets, signing identities and secrets. Deploy the same reviewed revision through staging; never attach a preview to production finance data. `.env.example` files list names, not credentials. Store actual values in the deployment secret manager. The Laravel image is Linux/PHP-FPM and needs the supplied Nginx root/proxy configuration; Next.js apps run as separate Node services. Do not deploy the local PHP development server to production.
