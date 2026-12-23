@@ -9,6 +9,7 @@ jobs:
     outputs:
       services: ${{ steps.plan.outputs.services }}
       has_changes: ${{ steps.plan.outputs.has_changes }}
+      manual_review: ${{ steps.plan.outputs.manual_review }}
       api: ${{ steps.plan.outputs.api }}
       storefront: ${{ steps.plan.outputs.storefront }}
       dashboard: ${{ steps.plan.outputs.dashboard }}
@@ -24,7 +25,7 @@ jobs:
 
   build-images:
     needs: detect
-    if: needs.detect.outputs.has_changes == 'true'
+    if: needs.detect.outputs.has_changes == 'true' && needs.detect.outputs.manual_review != 'true'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -58,7 +59,7 @@ jobs:
 
   deploy:
     needs: [detect, build-images]
-    if: needs.detect.outputs.has_changes == 'true'
+    if: needs.detect.outputs.has_changes == 'true' && needs.detect.outputs.manual_review != 'true'
     runs-on: ubuntu-24.04
     concurrency:
       group: marketplace-staging
@@ -114,3 +115,12 @@ jobs:
           git archive --format=tar.gz -o /tmp/release.tar.gz "$GITHUB_SHA"
           scp -o BatchMode=yes -o StrictHostKeyChecking=yes /tmp/release.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:/tmp/books-$GITHUB_SHA.tar.gz"
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_ROOT/releases/$GITHUB_SHA' && tar -xzf '/tmp/books-$GITHUB_SHA.tar.gz' --no-same-owner -C '$DEPLOY_ROOT/releases/$GITHUB_SHA' && cd '$DEPLOY_ROOT/releases/$GITHUB_SHA' && DEPLOY_ENVIRONMENT=staging STAGING_ENV_FILE='$DEPLOY_ROOT/staging.env' STAGING_BACKUP_DIR='$DEPLOY_ROOT/backups' STAGING_IMAGE_PREFIX='$IMAGE_PREFIX' RELEASE_REVISION='$GITHUB_SHA' DEPLOY_API='$DEPLOY_API' DEPLOY_STOREFRONT='$DEPLOY_STOREFRONT' DEPLOY_DASHBOARD='$DEPLOY_DASHBOARD' bash infrastructure/deployment/deploy-selective.sh"
+  manual-review-required:
+    needs: detect
+    if: needs.detect.outputs.manual_review == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Block automatic changes to schema or deployment infrastructure
+        run: |
+          echo 'This push changes migrations or deployment configuration. Review a manual rollout before updating the public VPS.'
+          exit 1
